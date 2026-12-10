@@ -1,0 +1,7 @@
+wsl-theta>=0.1
+torch>=2.2
+transformers>=4.45
+diffusers>=0.30
+huggingface-hub>=0.24
+safetensors>=0.4
+numpy>=1.26
