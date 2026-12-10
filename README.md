@@ -204,9 +204,13 @@ probe-KL/L2 preservation anchor, and keeps an edit only if it strictly improves
 a 256-seed validation gate (`1000–1255`, 4× larger than Kimi's 64-seed gate).
 
 - [Full Theta × Kimi report](docs/THETA_KIMI_SURGERY.md)
-  · [Live offline-capable HF Space](https://huggingface.co/spaces/HarleyCooper/kimi-theta-offline-breakout)
+  · [Game #2 Asterix study](docs/ASTERIX_THETA_SURGERY.md)
+  · [Live 5-wide KT-01 offline Space](https://huggingface.co/spaces/HarleyCooper/kimi-theta-offline-breakout)
+  · [Verified HF checkpoints](https://huggingface.co/HarleyCooper/grid-policy-mlp-theta-surgery)
+  · [32,000-row HF traces dataset](https://huggingface.co/datasets/HarleyCooper/theta-kimi-surgery-traces)
+  · [Appended evaluations subfolder](https://huggingface.co/datasets/HarleyCooper/failure-is-all-you-need-evaluations/tree/main/theta-kimi-surgery)
   · [Complete 3,000-game ablation JSON](results/theta-kimi-surgery/ablation_complete.json)
-  · [Reproducible figure renderer](scripts/render_theta_figures.py)
+  · [HF sync receipt](results/theta-kimi-surgery/hf-sync-receipt.json)
 
 ![Failure-driven monotonic surgery progression across 5 rounds on the 256-seed validation gate](assets/theta-progression.png)
 
@@ -271,13 +275,47 @@ from `theta_all_layers` back into `ppo_baseline` on all 1,000 untouched
 
 ![Theta latent interpolation and 12-step failure editing on FailureIsAllYouNeed's handwritten sparse baseline](assets/theta-handwritten-latent.png)
 
-### Zero-internet runtime deployment
+### Zero-internet runtime deployment (5-wide KT-01 console)
 
-Theta is only needed offline during editing. The deployed sandbox in
+Theta is only needed offline during editing. The deployed 5-bay sandbox in
 [`spaces/kimi-theta-offline-breakout/`](spaces/kimi-theta-offline-breakout/)
-runs solely on **Python stdlib + NumPy** with a **66 KB** checkpoint, zero
-external CDNs, and zero outbound network calls (`python verify_offline.py`
-blocks non-loopback sockets and verifies exact deterministic parity).
+([live Space](https://huggingface.co/spaces/HarleyCooper/kimi-theta-offline-breakout))
+runs solely on **Python stdlib + NumPy** with `49–66 KB` checkpoints (`Raw Adam 0L`,
+`Theta W1-Scoped`, `Theta All-Layers`, `Kimi v4`, `PPO Baseline`), live 32-unit
+`h2` oscilloscopes, zero external CDNs, and zero outbound network calls
+(`python verify_offline.py` blocks non-loopback sockets and verifies exact
+deterministic parity).
+
+### Cross-game generalization (Game #2: MinAtar Asterix) — when Theta beats Raw Adam
+
+To test whether the method generalizes beyond Breakout and pin down *when*
+Theta's 50,000-model prior outperforms raw weight-space Adam, we ported the
+exact pipeline to **MinAtar Asterix** (`600 → 32 → 32 → 6`, 20,486 parameters,
+**137 Theta tokens**, native `0.1` sticky actions, 1,000-step horizon) across
+two controlled baselines ([full Asterix report](docs/ASTERIX_THETA_SURGERY.md)):
+
+1. **Sparse Astra-authored Boolean circuit (`asterix-base.npz`, 2.4% nonzero, `±24` to `−80` weights):**
+   Reproduced the plateau from `asterix-self-improved-04` (`+0.014` audit).
+   Ultra-gentle `theta_w1_gentle` was the only method to accept a round on
+   `val64` (`58.30 → 58.55`, `0.13%` flips) and stayed statistically flat on
+   `audit_128` (`−0.46`) and untouched `fresh_256` (`+0.16`).
+2. **Dense learned Asterix NN (`asterix_dense_base.npz`, 100% dense, `W1 std = 0.174`) under a Zero-Probe stress test (`kl_weight = 0`, 26 mined rescue states only):**
+
+| Method (`kl = 0`, NO preservation probes) | Rescue fix rate | Unseen probe flips | `audit_128` (`50000–50127`) | `fresh_256` (`70000–70255`) |
+|---|---:|---:|---|---|
+| `dense_base` (100% dense) | — | 0.00% | **5.38** | **5.33** |
+| **`theta_w1_0probe` (Theta `W1`-Scoped)** | 76.9% | **1.83%** | **5.65 (`+0.27`, `23W/16L`)** | **5.50 (`+0.17`, `31W/21L`)** |
+| `raw_adam_0probe` (`lr = 0.005`) | 92.3% | **19.21%** | **3.24 (`−2.14`, `28W/69L`, *p* = 3.8e-5)** | **3.66 (`−1.66`, `59W/117L`, *p* = 1.5e-5)** |
+
+![Game #2 MinAtar Asterix generalization: Sparse Astra circuit vs Dense NN under Zero Probes](assets/asterix-theta-generalization.png)
+
+### The unified three-regime takeaway (Breakout + Asterix)
+
+| Regime | Winner | Mechanism |
+|---|---|---|
+| **Dense NN + large probe-KL bank** (Breakout PPO) | **Raw Adam** (`16.90`, `0L`) > Theta `W1` (`15.75`, `29L`) | 3,000 probes supply the safety boundary; direct `W` edits avoid autoencoder blur |
+| **Dense NN + NO preservation probes** (Asterix dense, `kl = 0`) | **Theta `W1`** (`+0.27 / +0.17`, `1.8%` flips) ≫ Raw Adam (`−2.14 / −1.66`, `19.2%` flips) | Theta's 50k-model prior acts as an implicit regularizer preventing catastrophic forgetting |
+| **Sparse `±24`/`−80` hand-authored circuit** (`asterix-base.npz`) | Neither generalizes cleanly (`~0` net) | Out-of-distribution for Theta; too brittle over 1,000 sticky-action steps |
 
 ## Reproduce the published result
 
