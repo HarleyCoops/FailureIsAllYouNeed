@@ -184,6 +184,101 @@ loop has not yet been demonstrated. Kimi's greedy PPO policy and our sampled,
 handwritten policy are different experiments; their absolute scores are not
 a common leaderboard.
 
+## Theta weight-space editing: failure-driven surgery across all layers
+
+On branch `theta-kimi-surgery`, we bridge `FailureIsAllYouNeed` and
+`KimiBrainSurgery` into **[Theta](https://github.com/HarleyCoops/theta)**
+(`weightspacelabs/theta-200M`), a 216M-parameter conditional VAE Transformer
+pretrained on 50,000 PyTorch models. Instead of editing raw weights one scalar
+or one closed-form layer at a time, Theta tokenizes the `500 → 32 → 32 → 5`
+Breakout policy into **104 latent tokens** (`(104, 128)` with authentic
+`Qwen/Qwen3-Embedding-8B` LAPE conditioning) and decodes updates through a
+frozen trust-region residual manifold:
+
+$$W(z) = W_{\text{base}} + s \cdot \big(\text{Decode}_\Theta(z) - \text{Decode}_\Theta(z_{\text{base}})\big), \quad s = 0.05$$
+
+**The training signal is purely observed failures—zero RL retraining.** Each
+round mines only `8–40` avoidable flight-phase misses plus forced-rescue
+follow-through states from dev seeds `0–199`, pairs them with a 3,000-state
+probe-KL/L2 preservation anchor, and keeps an edit only if it strictly improves
+a 256-seed validation gate (`1000–1255`, 4× larger than Kimi's 64-seed gate).
+
+- [Full Theta × Kimi report](docs/THETA_KIMI_SURGERY.md)
+  · [Live offline-capable HF Space](https://huggingface.co/spaces/HarleyCooper/kimi-theta-offline-breakout)
+  · [Complete 3,000-game ablation JSON](results/theta-kimi-surgery/ablation_complete.json)
+  · [Reproducible figure renderer](scripts/render_theta_figures.py)
+
+![Failure-driven monotonic surgery progression across 5 rounds on the 256-seed validation gate](assets/theta-progression.png)
+
+*Monotonic 5-round progression on the 256-seed validation gate (left) and remaining mined failure + follow-through states on dev seeds `0–199` (right). All methods optimize the exact same observed-failure + probe-KL objective from `policy_weights.npz`.*
+
+### Complete 3,000-game paired showdown (including 1,000 untouched fresh seeds)
+
+Every candidate below is evaluated deterministically (greedy play) on Kimi's
+two historical 1,000-game splits (`20000–20999`, `30000–30999`) plus a
+brand-new **1,000-game untouched fresh split (`60000–60999`)** never seen by
+either Kimi or Theta:
+
+| Method (identical failure + follow-through + KL loop) | `20000–20999` | `30000–30999` | `60000–60999` (fresh) | **3,000-game mean** | vs PPO (3,000-game **W / L / T**) |
+|---|---:|---:|---:|---:|---|
+| `ppo_baseline` (original) | 8.694 | 8.886 | 9.149 | **8.910** | — |
+| `rand_init_theta` (untrained control) | 8.694 | 8.886 | 9.149 | **8.910** | `+0.000` (`0 / 0 / 3,000`, 0/1 accepted) |
+| `kimi_v1` (closed-form `W2`) | 9.769 | 9.722 | 10.130 | **9.874** | `+0.964` (`386 / 0 / 2,614`) |
+| `kimi_v4` (flight miner, closed-form `W2`/`W3`) | 12.182 | 12.185 | 12.667 | **12.345** | `+3.435` (`773 / 44 / 2,183`) |
+| `theta_all_layers` (Theta `W1+W2+W3`) | 12.549 | 12.872 | 12.608 | **12.676** | `+3.767` (`1,177 / 223 / 1,600`) |
+| `theta_w1_transplant` (keep only Theta `W1+b1`) | 13.431 | 13.808 | 13.814 | **13.684** | `+4.775` (`1,177 / 55 / 1,768`) |
+| **`theta_w1_direct` (Theta scoped to `W1+b1`)** | **15.584** | **15.892** | **15.765** | **15.747** | **`+6.837` (`1,567 / 29 / 1,404`)** |
+| **`raw_adam_lr002` (same loop in raw `W`)** | **16.823** | **16.931** | **16.947** | **16.900** | **`+7.991` (`1,746 / 0 / 1,254`)** |
+
+![3,000-game paired evaluation comparing PPO, Kimi, Theta variants, and LR-tuned Raw Adam](assets/theta-3000-comparison.png)
+
+### Why unlocking `W1` mattered — and what the causal ablation revealed
+
+In `KimiBrainSurgery`, `fullrank_gym.py:67` only updates `new["W2"]` and
+`chase_unresolved.py:83` only loops over `("W2", "W3")`; the 16,000-weight
+visual perception layer `W1` was never edited. Transplanting individual layers
+from `theta_all_layers` back into `ppo_baseline` on all 1,000 untouched
+`fresh_60k` games proves two things:
+
+1. **100% of Theta's gain lived in `W1`** (`Only W1+b1`: **`+4.665`**, `386 W / 18 L`),
+   with the single largest weight move (`|ΔW1| = 0.1986`) landing on input index
+   `316` = `(row 6, col 3, ball channel)`.
+2. **Theta's cross-layer attention leaked collateral damage into `W3`**
+   (`Only W3+b3`: **`−1.206`**, `0 W / 67 L`). Scoping Theta directly to
+   `W1+b1` (`theta_w1_direct`) eliminated that leak and jumped 3,000-game return
+   from `12.676 → 15.747` while slashing regressions from `223 → 29` (fewer
+   losses than `kimi_v4`'s `44` while scoring `+3.40` bricks higher).
+
+![Causal layer-swap ablation on 1,000 untouched fresh_60k games and per-layer relative weight deltas](assets/theta-layer-ablation.png)
+
+### Honest scientific comparison: Theta vs. Raw Adam on the same failure loop
+
+- **Theta's 50,000-model pretraining is genuinely active:** `rand_init_theta`
+  (same 216M architecture, random weights) accepted `0/1` rounds (`8.910`),
+  while pretrained `theta_w1_direct` accepted `5/5` rounds and hit **`15.747`**
+  (`1,567 W / 29 L`).
+- **On this 17k-parameter surgical fine-tuning task, LR-tuned `RawAdam` (`lr=0.002`)
+  on the exact same observed-failure + follow-through + probe-KL loop goes even
+  further:** **`16.900`** across 3,000 games with **1,746 wins and 0 losses**
+  (`0 / 3,000` regressions). Full-rank Euclidean weight space avoids the small
+  perturbation leakage introduced by Theta's 2× compression and global attention.
+- **On the handwritten sparse baseline (`checkpoints/baseline.safetensors`):**
+  Theta's latent space aligns Qwen's 3-parameter patch with the reference tracker
+  (`cos = 0.928`), interpolates smoothly to a dual-mode sweet spot at `α = 0.75`
+  (`3.81` sample / `14.28` greedy), and flips the `±8` reversed readout in 12
+  steps (`512`-seed greedy gate `9.61 → 15.85`) where untuned raw Adam at the
+  same `lr` barely moves.
+
+![Theta latent interpolation and 12-step failure editing on FailureIsAllYouNeed's handwritten sparse baseline](assets/theta-handwritten-latent.png)
+
+### Zero-internet runtime deployment
+
+Theta is only needed offline during editing. The deployed sandbox in
+[`spaces/kimi-theta-offline-breakout/`](spaces/kimi-theta-offline-breakout/)
+runs solely on **Python stdlib + NumPy** with a **66 KB** checkpoint, zero
+external CDNs, and zero outbound network calls (`python verify_offline.py`
+blocks non-loopback sockets and verifies exact deterministic parity).
+
 ## Reproduce the published result
 
 Python 3.11+ and a small CPU are sufficient. No API key, GPU, hosted job, or new

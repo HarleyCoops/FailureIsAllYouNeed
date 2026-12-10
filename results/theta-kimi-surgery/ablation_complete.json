@@ -1,0 +1,643 @@
+{
+  "runs": {
+    "theta_w1_direct": {
+      "name": "Theta-W1-Scoped from PPO baseline",
+      "final_val256": 15.3125,
+      "history": [
+        {
+          "round": 1,
+          "n_fail_states": 40,
+          "accepted": true,
+          "best_info": {
+            "step": 8,
+            "fail_fixed_frac": 0.55,
+            "probe_flip_pct": 8.37,
+            "max_dw": 0.027,
+            "val_mean": 9.2461,
+            "loss_fail": 2.2394,
+            "loss_kl": 0.0164
+          },
+          "val256_after": 9.2461,
+          "seconds": 33.95
+        },
+        {
+          "round": 2,
+          "n_fail_states": 36,
+          "accepted": true,
+          "best_info": {
+            "step": 12,
+            "fail_fixed_frac": 0.6389,
+            "probe_flip_pct": 3.77,
+            "max_dw": 0.0327,
+            "val_mean": 11.4648,
+            "loss_fail": 1.5793,
+            "loss_kl": 0.0083
+          },
+          "val256_after": 11.4648,
+          "seconds": 26.36
+        },
+        {
+          "round": 3,
+          "n_fail_states": 23,
+          "accepted": true,
+          "best_info": {
+            "step": 16,
+            "fail_fixed_frac": 0.7391,
+            "probe_flip_pct": 6.3,
+            "max_dw": 0.0602,
+            "val_mean": 11.9141,
+            "loss_fail": 1.2959,
+            "loss_kl": 0.0058
+          },
+          "val256_after": 11.9141,
+          "seconds": 28.14
+        },
+        {
+          "round": 4,
+          "n_fail_states": 23,
+          "accepted": true,
+          "best_info": {
+            "step": 12,
+            "fail_fixed_frac": 0.5652,
+            "probe_flip_pct": 3.6,
+            "max_dw": 0.0352,
+            "val_mean": 13.9375,
+            "loss_fail": 0.8757,
+            "loss_kl": 0.0027
+          },
+          "val256_after": 13.9375,
+          "seconds": 28.81
+        },
+        {
+          "round": 5,
+          "n_fail_states": 16,
+          "accepted": true,
+          "best_info": {
+            "step": 16,
+            "fail_fixed_frac": 0.5625,
+            "probe_flip_pct": 4.03,
+            "max_dw": 0.0381,
+            "val_mean": 15.3125,
+            "loss_fail": 0.4171,
+            "loss_kl": 0.0038
+          },
+          "val256_after": 15.3125,
+          "seconds": 32.96
+        }
+      ]
+    },
+    "raw_adam_lr002": {
+      "name": "RawAdam-AllLayers (lr=0.002)",
+      "final_val256": 16.668,
+      "history": [
+        {
+          "round": 1,
+          "n_fail_states": 40,
+          "accepted": true,
+          "best_info": {
+            "step": 8,
+            "fail_fixed_frac": 0.675,
+            "probe_flip_pct": 26.23,
+            "max_dw": 0.0161,
+            "val_mean": 9.5352,
+            "loss_fail": 1.7177,
+            "loss_kl": 0.0204
+          },
+          "val256_after": 9.5352,
+          "seconds": 8.23
+        },
+        {
+          "round": 2,
+          "n_fail_states": 34,
+          "accepted": true,
+          "best_info": {
+            "step": 8,
+            "fail_fixed_frac": 0.6471,
+            "probe_flip_pct": 8.97,
+            "max_dw": 0.0161,
+            "val_mean": 11.2617,
+            "loss_fail": 1.0036,
+            "loss_kl": 0.0048
+          },
+          "val256_after": 11.2617,
+          "seconds": 11.12
+        },
+        {
+          "round": 3,
+          "n_fail_states": 26,
+          "accepted": true,
+          "best_info": {
+            "step": 16,
+            "fail_fixed_frac": 0.7692,
+            "probe_flip_pct": 5.2,
+            "max_dw": 0.0321,
+            "val_mean": 13.9414,
+            "loss_fail": 0.5063,
+            "loss_kl": 0.0072
+          },
+          "val256_after": 13.9414,
+          "seconds": 12.44
+        },
+        {
+          "round": 4,
+          "n_fail_states": 12,
+          "accepted": true,
+          "best_info": {
+            "step": 16,
+            "fail_fixed_frac": 1.0,
+            "probe_flip_pct": 9.13,
+            "max_dw": 0.0313,
+            "val_mean": 14.418,
+            "loss_fail": 0.1724,
+            "loss_kl": 0.0061
+          },
+          "val256_after": 14.418,
+          "seconds": 13.64
+        },
+        {
+          "round": 5,
+          "n_fail_states": 8,
+          "accepted": true,
+          "best_info": {
+            "step": 16,
+            "fail_fixed_frac": 1.0,
+            "probe_flip_pct": 1.7,
+            "max_dw": 0.0289,
+            "val_mean": 16.668,
+            "loss_fail": 0.0088,
+            "loss_kl": 0.006
+          },
+          "val256_after": 16.668,
+          "seconds": 14.65
+        }
+      ]
+    }
+  },
+  "random_init_theta_summary": {
+    "mean_20k": 8.694,
+    "mean_30k": 8.886,
+    "mean_fresh_60k": 9.149,
+    "mean_3000": 8.9097,
+    "vs_ppo_3000": {
+      "n_games": 3000,
+      "base_mean": 8.9097,
+      "cand_mean": 8.9097,
+      "mean_diff": 0.0,
+      "sd_diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "wins": 0,
+      "losses": 0,
+      "ties": 3000,
+      "sign_test_p": 1.0
+    },
+    "vs_ppo_fresh60k": {
+      "n_games": 1000,
+      "base_mean": 9.149,
+      "cand_mean": 9.149,
+      "mean_diff": 0.0,
+      "sd_diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "wins": 0,
+      "losses": 0,
+      "ties": 1000,
+      "sign_test_p": 1.0
+    }
+  },
+  "layer_ablation_fresh_60k_1000games": [
+    {
+      "label": "PPO baseline (none)",
+      "keys": [],
+      "n_games": 1000,
+      "base_mean": 9.149,
+      "cand_mean": 9.149,
+      "mean_diff": 0.0,
+      "sd_diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "wins": 0,
+      "losses": 0,
+      "ties": 1000,
+      "sign_test_p": 1.0
+    },
+    {
+      "label": "Only W1+b1",
+      "keys": [
+        "W1",
+        "b1"
+      ],
+      "n_games": 1000,
+      "base_mean": 9.149,
+      "cand_mean": 13.814,
+      "mean_diff": 4.665,
+      "sd_diff": 6.7955,
+      "ci95": [
+        4.252,
+        5.091
+      ],
+      "wins": 386,
+      "losses": 18,
+      "ties": 596,
+      "sign_test_p": 0.0
+    },
+    {
+      "label": "Only W2+b2",
+      "keys": [
+        "W2",
+        "b2"
+      ],
+      "n_games": 1000,
+      "base_mean": 9.149,
+      "cand_mean": 9.149,
+      "mean_diff": 0.0,
+      "sd_diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "wins": 0,
+      "losses": 0,
+      "ties": 1000,
+      "sign_test_p": 1.0
+    },
+    {
+      "label": "Only W3+b3",
+      "keys": [
+        "W3",
+        "b3"
+      ],
+      "n_games": 1000,
+      "base_mean": 9.149,
+      "cand_mean": 7.943,
+      "mean_diff": -1.206,
+      "sd_diff": 4.5026,
+      "ci95": [
+        -1.494,
+        -0.936
+      ],
+      "wins": 0,
+      "losses": 67,
+      "ties": 933,
+      "sign_test_p": 0.0
+    },
+    {
+      "label": "W1+W2 (no W3)",
+      "keys": [
+        "W1",
+        "W2",
+        "b1",
+        "b2"
+      ],
+      "n_games": 1000,
+      "base_mean": 9.149,
+      "cand_mean": 13.814,
+      "mean_diff": 4.665,
+      "sd_diff": 6.7955,
+      "ci95": [
+        4.252,
+        5.091
+      ],
+      "wins": 386,
+      "losses": 18,
+      "ties": 596,
+      "sign_test_p": 0.0
+    },
+    {
+      "label": "W2+W3 (no W1)",
+      "keys": [
+        "W2",
+        "W3",
+        "b2",
+        "b3"
+      ],
+      "n_games": 1000,
+      "base_mean": 9.149,
+      "cand_mean": 7.943,
+      "mean_diff": -1.206,
+      "sd_diff": 4.5026,
+      "ci95": [
+        -1.494,
+        -0.936
+      ],
+      "wins": 0,
+      "losses": 67,
+      "ties": 933,
+      "sign_test_p": 0.0
+    },
+    {
+      "label": "W1+W3 (no W2)",
+      "keys": [
+        "W1",
+        "W3",
+        "b1",
+        "b3"
+      ],
+      "n_games": 1000,
+      "base_mean": 9.149,
+      "cand_mean": 12.842,
+      "mean_diff": 3.693,
+      "sd_diff": 8.5438,
+      "ci95": [
+        3.166,
+        4.212
+      ],
+      "wins": 386,
+      "losses": 67,
+      "ties": 547,
+      "sign_test_p": 0.0
+    },
+    {
+      "label": "All layers (W1+W2+W3)",
+      "keys": [
+        "W1",
+        "W2",
+        "W3",
+        "b1",
+        "b2",
+        "b3"
+      ],
+      "n_games": 1000,
+      "base_mean": 9.149,
+      "cand_mean": 12.608,
+      "mean_diff": 3.459,
+      "sd_diff": 8.8157,
+      "ci95": [
+        2.912,
+        3.997
+      ],
+      "wins": 386,
+      "losses": 85,
+      "ties": 529,
+      "sign_test_p": 0.0
+    }
+  ],
+  "comparison_3000_games": {
+    "ppo_baseline": {
+      "mean_20k": 8.694,
+      "mean_30k": 8.886,
+      "mean_fresh_60k": 9.149,
+      "mean_3000": 8.9097,
+      "vs_ppo_3000": {
+        "n_games": 3000,
+        "base_mean": 8.9097,
+        "cand_mean": 8.9097,
+        "mean_diff": 0.0,
+        "sd_diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "ties": 3000,
+        "sign_test_p": 1.0
+      },
+      "vs_v4_3000": {
+        "n_games": 3000,
+        "base_mean": 12.3447,
+        "cand_mean": 8.9097,
+        "mean_diff": -3.435,
+        "sd_diff": 6.4768,
+        "ci95": [
+          -3.668,
+          -3.207
+        ],
+        "wins": 44,
+        "losses": 773,
+        "ties": 2183,
+        "sign_test_p": 0.0
+      }
+    },
+    "kimi_v1": {
+      "mean_20k": 9.769,
+      "mean_30k": 9.722,
+      "mean_fresh_60k": 10.13,
+      "mean_3000": 9.8737,
+      "vs_ppo_3000": {
+        "n_games": 3000,
+        "base_mean": 8.9097,
+        "cand_mean": 9.8737,
+        "mean_diff": 0.964,
+        "sd_diff": 3.5453,
+        "ci95": [
+          0.839,
+          1.0903
+        ],
+        "wins": 386,
+        "losses": 0,
+        "ties": 2614,
+        "sign_test_p": 0.0
+      },
+      "vs_v4_3000": {
+        "n_games": 3000,
+        "base_mean": 12.3447,
+        "cand_mean": 9.8737,
+        "mean_diff": -2.471,
+        "sd_diff": 5.6756,
+        "ci95": [
+          -2.6763,
+          -2.2693
+        ],
+        "wins": 44,
+        "losses": 594,
+        "ties": 2362,
+        "sign_test_p": 0.0
+      }
+    },
+    "kimi_v4": {
+      "mean_20k": 12.182,
+      "mean_30k": 12.185,
+      "mean_fresh_60k": 12.667,
+      "mean_3000": 12.3447,
+      "vs_ppo_3000": {
+        "n_games": 3000,
+        "base_mean": 8.9097,
+        "cand_mean": 12.3447,
+        "mean_diff": 3.435,
+        "sd_diff": 6.4768,
+        "ci95": [
+          3.207,
+          3.668
+        ],
+        "wins": 773,
+        "losses": 44,
+        "ties": 2183,
+        "sign_test_p": 0.0
+      },
+      "vs_v4_3000": {
+        "n_games": 3000,
+        "base_mean": 12.3447,
+        "cand_mean": 12.3447,
+        "mean_diff": 0.0,
+        "sd_diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "ties": 3000,
+        "sign_test_p": 1.0
+      }
+    },
+    "theta_all_layers": {
+      "mean_20k": 12.549,
+      "mean_30k": 12.872,
+      "mean_fresh_60k": 12.608,
+      "mean_3000": 12.6763,
+      "vs_ppo_3000": {
+        "n_games": 3000,
+        "base_mean": 8.9097,
+        "cand_mean": 12.6763,
+        "mean_diff": 3.7667,
+        "sd_diff": 8.5922,
+        "ci95": [
+          3.4537,
+          4.076
+        ],
+        "wins": 1177,
+        "losses": 223,
+        "ties": 1600,
+        "sign_test_p": 0.0
+      },
+      "vs_v4_3000": {
+        "n_games": 3000,
+        "base_mean": 12.3447,
+        "cand_mean": 12.6763,
+        "mean_diff": 0.3317,
+        "sd_diff": 8.1225,
+        "ci95": [
+          0.0373,
+          0.6253
+        ],
+        "wins": 627,
+        "losses": 402,
+        "ties": 1971,
+        "sign_test_p": 0.0
+      }
+    },
+    "theta_w1_transplant": {
+      "mean_20k": 13.431,
+      "mean_30k": 13.808,
+      "mean_fresh_60k": 13.814,
+      "mean_3000": 13.6843,
+      "vs_ppo_3000": {
+        "n_games": 3000,
+        "base_mean": 8.9097,
+        "cand_mean": 13.6843,
+        "mean_diff": 4.7747,
+        "sd_diff": 6.8602,
+        "ci95": [
+          4.5243,
+          5.0217
+        ],
+        "wins": 1177,
+        "losses": 55,
+        "ties": 1768,
+        "sign_test_p": 0.0
+      },
+      "vs_v4_3000": {
+        "n_games": 3000,
+        "base_mean": 12.3447,
+        "cand_mean": 13.6843,
+        "mean_diff": 1.3397,
+        "sd_diff": 6.7926,
+        "ci95": [
+          1.0977,
+          1.5817
+        ],
+        "wins": 627,
+        "losses": 234,
+        "ties": 2139,
+        "sign_test_p": 0.0
+      }
+    },
+    "theta_w1_direct": {
+      "mean_20k": 15.584,
+      "mean_30k": 15.892,
+      "mean_fresh_60k": 15.765,
+      "mean_3000": 15.747,
+      "vs_ppo_3000": {
+        "n_games": 3000,
+        "base_mean": 8.9097,
+        "cand_mean": 15.747,
+        "mean_diff": 6.8373,
+        "sd_diff": 7.1343,
+        "ci95": [
+          6.5803,
+          7.0933
+        ],
+        "wins": 1567,
+        "losses": 29,
+        "ties": 1404,
+        "sign_test_p": 0.0
+      },
+      "vs_v4_3000": {
+        "n_games": 3000,
+        "base_mean": 12.3447,
+        "cand_mean": 15.747,
+        "mean_diff": 3.4023,
+        "sd_diff": 8.0093,
+        "ci95": [
+          3.1173,
+          3.6873
+        ],
+        "wins": 1017,
+        "losses": 208,
+        "ties": 1775,
+        "sign_test_p": 0.0
+      }
+    },
+    "raw_adam_lr002": {
+      "mean_20k": 16.823,
+      "mean_30k": 16.931,
+      "mean_fresh_60k": 16.947,
+      "mean_3000": 16.9003,
+      "vs_ppo_3000": {
+        "n_games": 3000,
+        "base_mean": 8.9097,
+        "cand_mean": 16.9003,
+        "mean_diff": 7.9907,
+        "sd_diff": 7.078,
+        "ci95": [
+          7.7357,
+          8.2453
+        ],
+        "wins": 1746,
+        "losses": 0,
+        "ties": 1254,
+        "sign_test_p": 0.0
+      },
+      "vs_v4_3000": {
+        "n_games": 3000,
+        "base_mean": 12.3447,
+        "cand_mean": 16.9003,
+        "mean_diff": 4.5557,
+        "sd_diff": 6.6646,
+        "ci95": [
+          4.3177,
+          4.7947
+        ],
+        "wins": 1017,
+        "losses": 0,
+        "ties": 1983,
+        "sign_test_p": 0.0
+      }
+    }
+  },
+  "checkpoints_sha256": {
+    "ablation_best_raw_adam.npz": "7a9f9b8255a394b8",
+    "kimi_raw_adam_lr002.npz": "a3d869072d97f756",
+    "kimi_theta_from_ppo.npz": "368cbe07a3a0cc99",
+    "kimi_theta_from_v4.npz": "bc3646c4a8644c59",
+    "kimi_theta_w1_direct.npz": "97bee46ace7fbc80",
+    "kimi_theta_w1_transplant.npz": "8cc0328383355705"
+  }
+}
