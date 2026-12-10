@@ -1,0 +1,134 @@
+{
+  "logs": {
+    "raw_gentle_0.0005": {
+      "name": "RawAdam-Gentle lr=0.0005",
+      "final_val64": 58.2969,
+      "history": [
+        {
+          "round": 1,
+          "mining": {
+            "collisions": 17,
+            "diagnosed_ok": 8,
+            "rescue_states": 27,
+            "probe_states": 2998
+          },
+          "accepted": false,
+          "best_info": null,
+          "val64_after": 58.2969,
+          "seconds": 31.67
+        }
+      ]
+    },
+    "raw_gentle_0.0015": {
+      "name": "RawAdam-Gentle lr=0.0015",
+      "final_val64": 58.2969,
+      "history": [
+        {
+          "round": 1,
+          "mining": {
+            "collisions": 17,
+            "diagnosed_ok": 8,
+            "rescue_states": 27,
+            "probe_states": 2998
+          },
+          "accepted": false,
+          "best_info": null,
+          "val64_after": 58.2969,
+          "seconds": 26.26
+        }
+      ]
+    },
+    "theta_w1_gentle": {
+      "name": "Theta-W1-Gentle (s=0.03, lr=0.002)",
+      "final_val64": 58.5469,
+      "history": [
+        {
+          "round": 1,
+          "mining": {
+            "collisions": 17,
+            "diagnosed_ok": 8,
+            "rescue_states": 27,
+            "probe_states": 2998
+          },
+          "accepted": true,
+          "best_info": {
+            "step": 15,
+            "fixed_frac": 0.7407,
+            "probe_flip_pct": 0.13,
+            "max_dw": 0.0698,
+            "val64_mean": 58.5469,
+            "val64_survivors": 38
+          },
+          "val64_after": 58.5469,
+          "seconds": 45.51
+        },
+        {
+          "round": 2,
+          "mining": {
+            "collisions": 16,
+            "diagnosed_ok": 8,
+            "rescue_states": 24,
+            "probe_states": 2998
+          },
+          "accepted": false,
+          "best_info": null,
+          "val64_after": 58.5469,
+          "seconds": 44.72
+        }
+      ]
+    },
+    "theta_all_gentle": {
+      "name": "Theta-All-Gentle (s=0.02, lr=0.002)",
+      "final_val64": 58.2969,
+      "history": [
+        {
+          "round": 1,
+          "mining": {
+            "collisions": 17,
+            "diagnosed_ok": 8,
+            "rescue_states": 27,
+            "probe_states": 2998
+          },
+          "accepted": false,
+          "best_info": null,
+          "val64_after": 58.2969,
+          "seconds": 50.72
+        }
+      ]
+    }
+  },
+  "evaluations": {
+    "theta_w1_gentle": {
+      "audit_128": {
+        "n_games": 128,
+        "base_mean": 56.9844,
+        "cand_mean": 56.5234,
+        "mean_diff": -0.4609,
+        "ci95": [
+          -1.5469,
+          0.4766
+        ],
+        "wins": 15,
+        "losses": 23,
+        "ties": 90,
+        "sign_test_p": 0.255875,
+        "survivors": 67
+      },
+      "fresh_256": {
+        "n_games": 256,
+        "base_mean": 53.1016,
+        "cand_mean": 53.2617,
+        "mean_diff": 0.1602,
+        "ci95": [
+          -0.9492,
+          1.2812
+        ],
+        "wins": 36,
+        "losses": 47,
+        "ties": 173,
+        "sign_test_p": 0.272269,
+        "survivors": 118
+      }
+    }
+  }
+}

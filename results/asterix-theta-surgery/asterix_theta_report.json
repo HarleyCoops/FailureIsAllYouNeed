@@ -1,0 +1,361 @@
+{
+  "n_tokens": 137,
+  "best_raw_lr": 0.005,
+  "runs": {
+    "theta_all_kl": {
+      "name": "Theta-AllLayers (Full Probe-KL)",
+      "final_val64": 58.2969,
+      "history": [
+        {
+          "round": 1,
+          "mining": {
+            "collisions": 17,
+            "diagnosed_ok": 8,
+            "rescue_states": 27,
+            "probe_states": 2998
+          },
+          "accepted": false,
+          "best_info": null,
+          "val64_after": 58.2969,
+          "seconds": 44.4
+        }
+      ]
+    },
+    "theta_w1_kl": {
+      "name": "Theta-W1-Scoped (Full Probe-KL)",
+      "final_val64": 58.2969,
+      "history": [
+        {
+          "round": 1,
+          "mining": {
+            "collisions": 17,
+            "diagnosed_ok": 8,
+            "rescue_states": 27,
+            "probe_states": 2998
+          },
+          "accepted": false,
+          "best_info": null,
+          "val64_after": 58.2969,
+          "seconds": 48.16
+        }
+      ]
+    },
+    "theta_w23_kl": {
+      "name": "Theta-W2W3-Scoped (Full Probe-KL)",
+      "final_val64": 58.2969,
+      "history": [
+        {
+          "round": 1,
+          "mining": {
+            "collisions": 17,
+            "diagnosed_ok": 8,
+            "rescue_states": 27,
+            "probe_states": 2998
+          },
+          "accepted": false,
+          "best_info": null,
+          "val64_after": 58.2969,
+          "seconds": 42.58
+        }
+      ]
+    },
+    "raw_adam_kl": {
+      "name": "RawAdam lr=0.005 (Full Probe-KL)",
+      "final_val64": 58.2969,
+      "history": [
+        {
+          "round": 1,
+          "mining": {
+            "collisions": 17,
+            "diagnosed_ok": 8,
+            "rescue_states": 27,
+            "probe_states": 2998
+          },
+          "accepted": false,
+          "best_info": null,
+          "val64_after": 58.2969,
+          "seconds": 28.11
+        }
+      ]
+    },
+    "theta_0probe": {
+      "name": "Theta-AllLayers (ZERO PROBES)",
+      "final_val64": 11.4375,
+      "history": [
+        {
+          "round": 1,
+          "mining": {
+            "collisions": 17,
+            "diagnosed_ok": 8,
+            "rescue_states": 27,
+            "probe_states": 2998
+          },
+          "accepted": true,
+          "best_info": {
+            "step": 15,
+            "fixed_frac": 0.7778,
+            "probe_flip_pct": 60.44,
+            "max_dw": 5.4439,
+            "val64_mean": 11.4375,
+            "val64_survivors": 7
+          },
+          "val64_after": 11.4375,
+          "seconds": 36.1
+        }
+      ]
+    },
+    "raw_adam_0probe": {
+      "name": "RawAdam lr=0.02 (ZERO PROBES)",
+      "final_val64": 34.2344,
+      "history": [
+        {
+          "round": 1,
+          "mining": {
+            "collisions": 17,
+            "diagnosed_ok": 8,
+            "rescue_states": 27,
+            "probe_states": 2998
+          },
+          "accepted": true,
+          "best_info": {
+            "step": 15,
+            "fixed_frac": 0.9259,
+            "probe_flip_pct": 10.41,
+            "max_dw": 0.2529,
+            "val64_mean": 34.2344,
+            "val64_survivors": 11
+          },
+          "val64_after": 34.2344,
+          "seconds": 26.79
+        }
+      ]
+    }
+  },
+  "evaluations": {
+    "asterix_base": {
+      "audit_128": {
+        "n_games": 128,
+        "base_mean": 56.9844,
+        "cand_mean": 56.9844,
+        "mean_diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "ties": 128,
+        "sign_test_p": 1.0,
+        "survivors": 64
+      },
+      "fresh_256": {
+        "n_games": 256,
+        "base_mean": 53.1016,
+        "cand_mean": 53.1016,
+        "mean_diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "ties": 256,
+        "sign_test_p": 1.0,
+        "survivors": 112
+      }
+    },
+    "theta_all_kl": {
+      "audit_128": {
+        "n_games": 128,
+        "base_mean": 56.9844,
+        "cand_mean": 56.9844,
+        "mean_diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "ties": 128,
+        "sign_test_p": 1.0,
+        "survivors": 64
+      },
+      "fresh_256": {
+        "n_games": 256,
+        "base_mean": 53.1016,
+        "cand_mean": 53.1016,
+        "mean_diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "ties": 256,
+        "sign_test_p": 1.0,
+        "survivors": 112
+      }
+    },
+    "theta_w1_kl": {
+      "audit_128": {
+        "n_games": 128,
+        "base_mean": 56.9844,
+        "cand_mean": 56.9844,
+        "mean_diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "ties": 128,
+        "sign_test_p": 1.0,
+        "survivors": 64
+      },
+      "fresh_256": {
+        "n_games": 256,
+        "base_mean": 53.1016,
+        "cand_mean": 53.1016,
+        "mean_diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "ties": 256,
+        "sign_test_p": 1.0,
+        "survivors": 112
+      }
+    },
+    "theta_w23_kl": {
+      "audit_128": {
+        "n_games": 128,
+        "base_mean": 56.9844,
+        "cand_mean": 56.9844,
+        "mean_diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "ties": 128,
+        "sign_test_p": 1.0,
+        "survivors": 64
+      },
+      "fresh_256": {
+        "n_games": 256,
+        "base_mean": 53.1016,
+        "cand_mean": 53.1016,
+        "mean_diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "ties": 256,
+        "sign_test_p": 1.0,
+        "survivors": 112
+      }
+    },
+    "raw_adam_kl": {
+      "audit_128": {
+        "n_games": 128,
+        "base_mean": 56.9844,
+        "cand_mean": 56.9844,
+        "mean_diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "ties": 128,
+        "sign_test_p": 1.0,
+        "survivors": 64
+      },
+      "fresh_256": {
+        "n_games": 256,
+        "base_mean": 53.1016,
+        "cand_mean": 53.1016,
+        "mean_diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "ties": 256,
+        "sign_test_p": 1.0,
+        "survivors": 112
+      }
+    },
+    "theta_0probe": {
+      "audit_128": {
+        "n_games": 128,
+        "base_mean": 56.9844,
+        "cand_mean": 9.6328,
+        "mean_diff": -47.3516,
+        "ci95": [
+          -50.1252,
+          -44.4688
+        ],
+        "wins": 3,
+        "losses": 125,
+        "ties": 0,
+        "sign_test_p": 0.0,
+        "survivors": 7
+      },
+      "fresh_256": {
+        "n_games": 256,
+        "base_mean": 53.1016,
+        "cand_mean": 10.1523,
+        "mean_diff": -42.9492,
+        "ci95": [
+          -45.207,
+          -40.6172
+        ],
+        "wins": 10,
+        "losses": 245,
+        "ties": 1,
+        "sign_test_p": 0.0,
+        "survivors": 19
+      }
+    },
+    "raw_adam_0probe": {
+      "audit_128": {
+        "n_games": 128,
+        "base_mean": 56.9844,
+        "cand_mean": 30.8672,
+        "mean_diff": -26.1172,
+        "ci95": [
+          -29.3906,
+          -22.7889
+        ],
+        "wins": 10,
+        "losses": 116,
+        "ties": 2,
+        "sign_test_p": 0.0,
+        "survivors": 19
+      },
+      "fresh_256": {
+        "n_games": 256,
+        "base_mean": 53.1016,
+        "cand_mean": 32.4727,
+        "mean_diff": -20.6289,
+        "ci95": [
+          -23.2148,
+          -17.9648
+        ],
+        "wins": 41,
+        "losses": 214,
+        "ties": 1,
+        "sign_test_p": 0.0,
+        "survivors": 45
+      }
+    }
+  },
+  "total_runtime_seconds": 360.76
+}
