@@ -1,0 +1,932 @@
+{
+  "dense_ppo_val256": 8.918,
+  "dense_ppo_0step_decode_val256": 0.4648,
+  "runs": [
+    {
+      "name": "Theta-AllLayers from PPO baseline",
+      "final_val256": 12.3906,
+      "history": [
+        {
+          "round": 1,
+          "n_fail_states": 40,
+          "accepted": true,
+          "best_info": {
+            "step": 16,
+            "fail_fixed_frac": 0.6,
+            "probe_flip_pct": 22.43,
+            "max_dw": 0.0459,
+            "val_mean": 9.0938,
+            "loss_fail": 2.0758,
+            "loss_kl": 0.0132
+          },
+          "val256_after": 9.0938,
+          "seconds": 23.93
+        },
+        {
+          "round": 2,
+          "n_fail_states": 37,
+          "accepted": true,
+          "best_info": {
+            "step": 12,
+            "fail_fixed_frac": 0.5676,
+            "probe_flip_pct": 7.5,
+            "max_dw": 0.0431,
+            "val_mean": 9.5352,
+            "loss_fail": 1.5822,
+            "loss_kl": 0.0027
+          },
+          "val256_after": 9.5352,
+          "seconds": 24.86
+        },
+        {
+          "round": 3,
+          "n_fail_states": 35,
+          "accepted": true,
+          "best_info": {
+            "step": 8,
+            "fail_fixed_frac": 0.6286,
+            "probe_flip_pct": 9.1,
+            "max_dw": 0.0268,
+            "val_mean": 10.9219,
+            "loss_fail": 0.9134,
+            "loss_kl": 0.0067
+          },
+          "val256_after": 10.9219,
+          "seconds": 25.5
+        },
+        {
+          "round": 4,
+          "n_fail_states": 30,
+          "accepted": true,
+          "best_info": {
+            "step": 12,
+            "fail_fixed_frac": 0.6667,
+            "probe_flip_pct": 6.47,
+            "max_dw": 0.035,
+            "val_mean": 11.0703,
+            "loss_fail": 0.7488,
+            "loss_kl": 0.002
+          },
+          "val256_after": 11.0703,
+          "seconds": 26.36
+        },
+        {
+          "round": 5,
+          "n_fail_states": 32,
+          "accepted": true,
+          "best_info": {
+            "step": 16,
+            "fail_fixed_frac": 0.75,
+            "probe_flip_pct": 8.0,
+            "max_dw": 0.0479,
+            "val_mean": 12.3906,
+            "loss_fail": 0.5063,
+            "loss_kl": 0.0026
+          },
+          "val256_after": 12.3906,
+          "seconds": 28.71
+        }
+      ]
+    },
+    {
+      "name": "RawAdam-AllLayers from PPO baseline",
+      "final_val256": 8.918,
+      "history": [
+        {
+          "round": 1,
+          "n_fail_states": 40,
+          "accepted": false,
+          "best_info": null,
+          "val256_after": 8.918,
+          "seconds": 8.33
+        }
+      ]
+    },
+    {
+      "name": "Theta-AllLayers from Kimi v4",
+      "final_val256": 12.4023,
+      "history": [
+        {
+          "round": 1,
+          "n_fail_states": 26,
+          "accepted": true,
+          "best_info": {
+            "step": 20,
+            "fail_fixed_frac": 0.7308,
+            "probe_flip_pct": 6.8,
+            "max_dw": 0.0409,
+            "val_mean": 12.4023,
+            "loss_fail": 1.508,
+            "loss_kl": 0.0079
+          },
+          "val256_after": 12.4023,
+          "seconds": 30.06
+        },
+        {
+          "round": 2,
+          "n_fail_states": 17,
+          "accepted": false,
+          "best_info": null,
+          "val256_after": 12.4023,
+          "seconds": 33.23
+        }
+      ]
+    },
+    {
+      "name": "Theta-W2W3 from Kimi v4",
+      "final_val256": 12.3164,
+      "history": [
+        {
+          "round": 1,
+          "n_fail_states": 26,
+          "accepted": false,
+          "best_info": null,
+          "val256_after": 12.3164,
+          "seconds": 30.91
+        }
+      ]
+    }
+  ],
+  "weight_deltas": {
+    "theta_from_ppo_vs_base": {
+      "W1": {
+        "l2": 1.2459,
+        "linf": 0.1986
+      },
+      "b1": {
+        "l2": 0.0036,
+        "linf": 0.0015
+      },
+      "W2": {
+        "l2": 0.2881,
+        "linf": 0.0476
+      },
+      "b2": {
+        "l2": 0.0158,
+        "linf": 0.0064
+      },
+      "W3": {
+        "l2": 0.1723,
+        "linf": 0.0631
+      },
+      "b3": {
+        "l2": 0.005,
+        "linf": 0.004
+      }
+    },
+    "theta_from_v4_vs_v4": {
+      "W1": {
+        "l2": 0.3761,
+        "linf": 0.0409
+      },
+      "b1": {
+        "l2": 0.0007,
+        "linf": 0.0002
+      },
+      "W2": {
+        "l2": 0.0655,
+        "linf": 0.011
+      },
+      "b2": {
+        "l2": 0.0028,
+        "linf": 0.001
+      },
+      "W3": {
+        "l2": 0.031,
+        "linf": 0.0172
+      },
+      "b3": {
+        "l2": 0.0009,
+        "linf": 0.0006
+      }
+    },
+    "theta_v4_w23_vs_v4": {
+      "W1": {
+        "l2": 0.0,
+        "linf": 0.0
+      },
+      "b1": {
+        "l2": 0.0,
+        "linf": 0.0
+      },
+      "W2": {
+        "l2": 0.0,
+        "linf": 0.0
+      },
+      "b2": {
+        "l2": 0.0,
+        "linf": 0.0
+      },
+      "W3": {
+        "l2": 0.0,
+        "linf": 0.0
+      },
+      "b3": {
+        "l2": 0.0,
+        "linf": 0.0
+      }
+    }
+  },
+  "evaluations": {
+    "hist_20k (20000-20999)": {
+      "ppo_baseline": {
+        "mean": 8.694,
+        "vs_ppo_baseline": {
+          "n_games": 1000,
+          "base_mean": 8.694,
+          "cand_mean": 8.694,
+          "mean_diff": 0.0,
+          "sd_diff": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 1000,
+          "sign_test_p": 1.0
+        },
+        "vs_kimi_v4": {
+          "n_games": 1000,
+          "base_mean": 12.182,
+          "cand_mean": 8.694,
+          "mean_diff": -3.488,
+          "sd_diff": 6.5804,
+          "ci95": [
+            -3.899,
+            -3.077
+          ],
+          "wins": 17,
+          "losses": 263,
+          "ties": 720,
+          "sign_test_p": 0.0
+        }
+      },
+      "kimi_v1": {
+        "mean": 9.769,
+        "vs_ppo_baseline": {
+          "n_games": 1000,
+          "base_mean": 8.694,
+          "cand_mean": 9.769,
+          "mean_diff": 1.075,
+          "sd_diff": 3.7421,
+          "ci95": [
+            0.848,
+            1.315
+          ],
+          "wins": 137,
+          "losses": 0,
+          "ties": 863,
+          "sign_test_p": 0.0
+        },
+        "vs_kimi_v4": {
+          "n_games": 1000,
+          "base_mean": 12.182,
+          "cand_mean": 9.769,
+          "mean_diff": -2.413,
+          "sd_diff": 5.7034,
+          "ci95": [
+            -2.769,
+            -2.071
+          ],
+          "wins": 17,
+          "losses": 196,
+          "ties": 787,
+          "sign_test_p": 0.0
+        }
+      },
+      "kimi_v4": {
+        "mean": 12.182,
+        "vs_ppo_baseline": {
+          "n_games": 1000,
+          "base_mean": 8.694,
+          "cand_mean": 12.182,
+          "mean_diff": 3.488,
+          "sd_diff": 6.5804,
+          "ci95": [
+            3.077,
+            3.899
+          ],
+          "wins": 263,
+          "losses": 17,
+          "ties": 720,
+          "sign_test_p": 0.0
+        },
+        "vs_kimi_v4": {
+          "n_games": 1000,
+          "base_mean": 12.182,
+          "cand_mean": 12.182,
+          "mean_diff": 0.0,
+          "sd_diff": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 1000,
+          "sign_test_p": 1.0
+        }
+      },
+      "raw_adam_from_ppo": {
+        "mean": 8.694,
+        "vs_ppo_baseline": {
+          "n_games": 1000,
+          "base_mean": 8.694,
+          "cand_mean": 8.694,
+          "mean_diff": 0.0,
+          "sd_diff": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 1000,
+          "sign_test_p": 1.0
+        },
+        "vs_kimi_v4": {
+          "n_games": 1000,
+          "base_mean": 12.182,
+          "cand_mean": 8.694,
+          "mean_diff": -3.488,
+          "sd_diff": 6.5804,
+          "ci95": [
+            -3.899,
+            -3.077
+          ],
+          "wins": 17,
+          "losses": 263,
+          "ties": 720,
+          "sign_test_p": 0.0
+        }
+      },
+      "theta_from_ppo": {
+        "mean": 12.549,
+        "vs_ppo_baseline": {
+          "n_games": 1000,
+          "base_mean": 8.694,
+          "cand_mean": 12.549,
+          "mean_diff": 3.855,
+          "sd_diff": 8.3931,
+          "ci95": [
+            3.339,
+            4.372
+          ],
+          "wins": 392,
+          "losses": 68,
+          "ties": 540,
+          "sign_test_p": 0.0
+        },
+        "vs_kimi_v4": {
+          "n_games": 1000,
+          "base_mean": 12.182,
+          "cand_mean": 12.549,
+          "mean_diff": 0.367,
+          "sd_diff": 8.1017,
+          "ci95": [
+            -0.141,
+            0.874
+          ],
+          "wins": 213,
+          "losses": 135,
+          "ties": 652,
+          "sign_test_p": 3.4e-05
+        }
+      },
+      "theta_from_v4": {
+        "mean": 11.738,
+        "vs_ppo_baseline": {
+          "n_games": 1000,
+          "base_mean": 8.694,
+          "cand_mean": 11.738,
+          "mean_diff": 3.044,
+          "sd_diff": 5.8992,
+          "ci95": [
+            2.685,
+            3.412
+          ],
+          "wins": 330,
+          "losses": 17,
+          "ties": 653,
+          "sign_test_p": 0.0
+        },
+        "vs_kimi_v4": {
+          "n_games": 1000,
+          "base_mean": 12.182,
+          "cand_mean": 11.738,
+          "mean_diff": -0.444,
+          "sd_diff": 4.2224,
+          "ci95": [
+            -0.71,
+            -0.184
+          ],
+          "wins": 67,
+          "losses": 70,
+          "ties": 863,
+          "sign_test_p": 0.864405
+        }
+      },
+      "theta_v4_w23": {
+        "mean": 12.182,
+        "vs_ppo_baseline": {
+          "n_games": 1000,
+          "base_mean": 8.694,
+          "cand_mean": 12.182,
+          "mean_diff": 3.488,
+          "sd_diff": 6.5804,
+          "ci95": [
+            3.077,
+            3.899
+          ],
+          "wins": 263,
+          "losses": 17,
+          "ties": 720,
+          "sign_test_p": 0.0
+        },
+        "vs_kimi_v4": {
+          "n_games": 1000,
+          "base_mean": 12.182,
+          "cand_mean": 12.182,
+          "mean_diff": 0.0,
+          "sd_diff": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 1000,
+          "sign_test_p": 1.0
+        }
+      }
+    },
+    "hist_30k (30000-30999)": {
+      "ppo_baseline": {
+        "mean": 8.886,
+        "vs_ppo_baseline": {
+          "n_games": 1000,
+          "base_mean": 8.886,
+          "cand_mean": 8.886,
+          "mean_diff": 0.0,
+          "sd_diff": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 1000,
+          "sign_test_p": 1.0
+        },
+        "vs_kimi_v4": {
+          "n_games": 1000,
+          "base_mean": 12.185,
+          "cand_mean": 8.886,
+          "mean_diff": -3.299,
+          "sd_diff": 6.5445,
+          "ci95": [
+            -3.706,
+            -2.897
+          ],
+          "wins": 20,
+          "losses": 253,
+          "ties": 727,
+          "sign_test_p": 0.0
+        }
+      },
+      "kimi_v1": {
+        "mean": 9.722,
+        "vs_ppo_baseline": {
+          "n_games": 1000,
+          "base_mean": 8.886,
+          "cand_mean": 9.722,
+          "mean_diff": 0.836,
+          "sd_diff": 3.2951,
+          "ci95": [
+            0.637,
+            1.051
+          ],
+          "wins": 122,
+          "losses": 0,
+          "ties": 878,
+          "sign_test_p": 0.0
+        },
+        "vs_kimi_v4": {
+          "n_games": 1000,
+          "base_mean": 12.185,
+          "cand_mean": 9.722,
+          "mean_diff": -2.463,
+          "sd_diff": 5.8399,
+          "ci95": [
+            -2.824,
+            -2.107
+          ],
+          "wins": 20,
+          "losses": 202,
+          "ties": 778,
+          "sign_test_p": 0.0
+        }
+      },
+      "kimi_v4": {
+        "mean": 12.185,
+        "vs_ppo_baseline": {
+          "n_games": 1000,
+          "base_mean": 8.886,
+          "cand_mean": 12.185,
+          "mean_diff": 3.299,
+          "sd_diff": 6.5445,
+          "ci95": [
+            2.897,
+            3.706
+          ],
+          "wins": 253,
+          "losses": 20,
+          "ties": 727,
+          "sign_test_p": 0.0
+        },
+        "vs_kimi_v4": {
+          "n_games": 1000,
+          "base_mean": 12.185,
+          "cand_mean": 12.185,
+          "mean_diff": 0.0,
+          "sd_diff": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 1000,
+          "sign_test_p": 1.0
+        }
+      },
+      "raw_adam_from_ppo": {
+        "mean": 8.886,
+        "vs_ppo_baseline": {
+          "n_games": 1000,
+          "base_mean": 8.886,
+          "cand_mean": 8.886,
+          "mean_diff": 0.0,
+          "sd_diff": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 1000,
+          "sign_test_p": 1.0
+        },
+        "vs_kimi_v4": {
+          "n_games": 1000,
+          "base_mean": 12.185,
+          "cand_mean": 8.886,
+          "mean_diff": -3.299,
+          "sd_diff": 6.5445,
+          "ci95": [
+            -3.706,
+            -2.897
+          ],
+          "wins": 20,
+          "losses": 253,
+          "ties": 727,
+          "sign_test_p": 0.0
+        }
+      },
+      "theta_from_ppo": {
+        "mean": 12.872,
+        "vs_ppo_baseline": {
+          "n_games": 1000,
+          "base_mean": 8.886,
+          "cand_mean": 12.872,
+          "mean_diff": 3.986,
+          "sd_diff": 8.5623,
+          "ci95": [
+            3.451,
+            4.515
+          ],
+          "wins": 399,
+          "losses": 70,
+          "ties": 531,
+          "sign_test_p": 0.0
+        },
+        "vs_kimi_v4": {
+          "n_games": 1000,
+          "base_mean": 12.185,
+          "cand_mean": 12.872,
+          "mean_diff": 0.687,
+          "sd_diff": 8.0473,
+          "ci95": [
+            0.191,
+            1.184
+          ],
+          "wins": 217,
+          "losses": 121,
+          "ties": 662,
+          "sign_test_p": 0.0
+        }
+      },
+      "theta_from_v4": {
+        "mean": 11.631,
+        "vs_ppo_baseline": {
+          "n_games": 1000,
+          "base_mean": 8.886,
+          "cand_mean": 11.631,
+          "mean_diff": 2.745,
+          "sd_diff": 5.8126,
+          "ci95": [
+            2.384,
+            3.109
+          ],
+          "wins": 308,
+          "losses": 20,
+          "ties": 672,
+          "sign_test_p": 0.0
+        },
+        "vs_kimi_v4": {
+          "n_games": 1000,
+          "base_mean": 12.185,
+          "cand_mean": 11.631,
+          "mean_diff": -0.554,
+          "sd_diff": 4.1408,
+          "ci95": [
+            -0.818,
+            -0.304
+          ],
+          "wins": 55,
+          "losses": 71,
+          "ties": 874,
+          "sign_test_p": 0.181224
+        }
+      },
+      "theta_v4_w23": {
+        "mean": 12.185,
+        "vs_ppo_baseline": {
+          "n_games": 1000,
+          "base_mean": 8.886,
+          "cand_mean": 12.185,
+          "mean_diff": 3.299,
+          "sd_diff": 6.5445,
+          "ci95": [
+            2.897,
+            3.706
+          ],
+          "wins": 253,
+          "losses": 20,
+          "ties": 727,
+          "sign_test_p": 0.0
+        },
+        "vs_kimi_v4": {
+          "n_games": 1000,
+          "base_mean": 12.185,
+          "cand_mean": 12.185,
+          "mean_diff": 0.0,
+          "sd_diff": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 1000,
+          "sign_test_p": 1.0
+        }
+      }
+    },
+    "fresh_60k (60000-60999, UNTOUCHED)": {
+      "ppo_baseline": {
+        "mean": 9.149,
+        "vs_ppo_baseline": {
+          "n_games": 1000,
+          "base_mean": 9.149,
+          "cand_mean": 9.149,
+          "mean_diff": 0.0,
+          "sd_diff": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 1000,
+          "sign_test_p": 1.0
+        },
+        "vs_kimi_v4": {
+          "n_games": 1000,
+          "base_mean": 12.667,
+          "cand_mean": 9.149,
+          "mean_diff": -3.518,
+          "sd_diff": 6.3063,
+          "ci95": [
+            -3.916,
+            -3.13
+          ],
+          "wins": 7,
+          "losses": 257,
+          "ties": 736,
+          "sign_test_p": 0.0
+        }
+      },
+      "kimi_v1": {
+        "mean": 10.13,
+        "vs_ppo_baseline": {
+          "n_games": 1000,
+          "base_mean": 9.149,
+          "cand_mean": 10.13,
+          "mean_diff": 0.981,
+          "sd_diff": 3.5835,
+          "ci95": [
+            0.767,
+            1.209
+          ],
+          "wins": 127,
+          "losses": 0,
+          "ties": 873,
+          "sign_test_p": 0.0
+        },
+        "vs_kimi_v4": {
+          "n_games": 1000,
+          "base_mean": 12.667,
+          "cand_mean": 10.13,
+          "mean_diff": -2.537,
+          "sd_diff": 5.4828,
+          "ci95": [
+            -2.88,
+            -2.201
+          ],
+          "wins": 7,
+          "losses": 196,
+          "ties": 797,
+          "sign_test_p": 0.0
+        }
+      },
+      "kimi_v4": {
+        "mean": 12.667,
+        "vs_ppo_baseline": {
+          "n_games": 1000,
+          "base_mean": 9.149,
+          "cand_mean": 12.667,
+          "mean_diff": 3.518,
+          "sd_diff": 6.3063,
+          "ci95": [
+            3.13,
+            3.916
+          ],
+          "wins": 257,
+          "losses": 7,
+          "ties": 736,
+          "sign_test_p": 0.0
+        },
+        "vs_kimi_v4": {
+          "n_games": 1000,
+          "base_mean": 12.667,
+          "cand_mean": 12.667,
+          "mean_diff": 0.0,
+          "sd_diff": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 1000,
+          "sign_test_p": 1.0
+        }
+      },
+      "raw_adam_from_ppo": {
+        "mean": 9.149,
+        "vs_ppo_baseline": {
+          "n_games": 1000,
+          "base_mean": 9.149,
+          "cand_mean": 9.149,
+          "mean_diff": 0.0,
+          "sd_diff": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 1000,
+          "sign_test_p": 1.0
+        },
+        "vs_kimi_v4": {
+          "n_games": 1000,
+          "base_mean": 12.667,
+          "cand_mean": 9.149,
+          "mean_diff": -3.518,
+          "sd_diff": 6.3063,
+          "ci95": [
+            -3.916,
+            -3.13
+          ],
+          "wins": 7,
+          "losses": 257,
+          "ties": 736,
+          "sign_test_p": 0.0
+        }
+      },
+      "theta_from_ppo": {
+        "mean": 12.608,
+        "vs_ppo_baseline": {
+          "n_games": 1000,
+          "base_mean": 9.149,
+          "cand_mean": 12.608,
+          "mean_diff": 3.459,
+          "sd_diff": 8.8157,
+          "ci95": [
+            2.912,
+            3.997
+          ],
+          "wins": 386,
+          "losses": 85,
+          "ties": 529,
+          "sign_test_p": 0.0
+        },
+        "vs_kimi_v4": {
+          "n_games": 1000,
+          "base_mean": 12.667,
+          "cand_mean": 12.608,
+          "mean_diff": -0.059,
+          "sd_diff": 8.2083,
+          "ci95": [
+            -0.561,
+            0.455
+          ],
+          "wins": 197,
+          "losses": 146,
+          "ties": 657,
+          "sign_test_p": 0.006853
+        }
+      },
+      "theta_from_v4": {
+        "mean": 12.263,
+        "vs_ppo_baseline": {
+          "n_games": 1000,
+          "base_mean": 9.149,
+          "cand_mean": 12.263,
+          "mean_diff": 3.114,
+          "sd_diff": 5.6406,
+          "ci95": [
+            2.768,
+            3.463
+          ],
+          "wins": 322,
+          "losses": 7,
+          "ties": 671,
+          "sign_test_p": 0.0
+        },
+        "vs_kimi_v4": {
+          "n_games": 1000,
+          "base_mean": 12.667,
+          "cand_mean": 12.263,
+          "mean_diff": -0.404,
+          "sd_diff": 4.117,
+          "ci95": [
+            -0.666,
+            -0.146
+          ],
+          "wins": 65,
+          "losses": 66,
+          "ties": 869,
+          "sign_test_p": 1.0
+        }
+      },
+      "theta_v4_w23": {
+        "mean": 12.667,
+        "vs_ppo_baseline": {
+          "n_games": 1000,
+          "base_mean": 9.149,
+          "cand_mean": 12.667,
+          "mean_diff": 3.518,
+          "sd_diff": 6.3063,
+          "ci95": [
+            3.13,
+            3.916
+          ],
+          "wins": 257,
+          "losses": 7,
+          "ties": 736,
+          "sign_test_p": 0.0
+        },
+        "vs_kimi_v4": {
+          "n_games": 1000,
+          "base_mean": 12.667,
+          "cand_mean": 12.667,
+          "mean_diff": 0.0,
+          "sd_diff": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 1000,
+          "sign_test_p": 1.0
+        }
+      }
+    }
+  },
+  "total_runtime_seconds": 429.01
+}
