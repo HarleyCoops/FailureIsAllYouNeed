@@ -1,0 +1,588 @@
+"""KT-02 FIELD · 100% offline standalone MinAtar Asterix sandbox console.
+
+Industrial design matching KT-01 Breakout: Matte off-bone chassis, brushed anodized
+aluminum deck, 4-wide horizontal anodized bays, recessed OLED Asterix courts (player,
+enemies, gold treasure, trails), live 32-unit h2 tanh oscilloscope, rotary seed dial,
+and exact Theta-vs-RawAdam divergence detector.
+
+Dependencies: Python 3.10+ stdlib + NumPy + MinAtar ONLY.
+Zero PyTorch, zero Theta, zero external CDNs, zero internet required at runtime.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+import numpy as np
+
+from asterix_env import Asterix, Policy
+
+ROOT = Path(__file__).resolve().parent
+WEIGHTS_DIR = ROOT / "weights"
+HORIZON = 1000
+ACTIONS = ("NOP", "LEFT", "UP", "RIGHT", "DOWN")
+
+MODEL_SPECS = [
+    (
+        "theta_w1_0probe",
+        "THETA W1 (0-PROBE)",
+        "50K PRIOR · 1.8% FLIPS · 5.50 FRESH",
+        "theta_w1_0probe.npz",
+    ),
+    (
+        "raw_adam_0probe",
+        "RAW ADAM (0-PROBE)",
+        "NO PROBES · 19.2% FLIPS · 3.66 COLLAPSE",
+        "raw_adam_0probe.npz",
+    ),
+    (
+        "dense_base",
+        "DENSE BASE NN",
+        "100% DENSE · 20,486 PARAMS · 5.33 FRESH",
+        "dense_base.npz",
+    ),
+    (
+        "astra_sparse",
+        "ASTRA SPARSE REF",
+        "2.4% BOOLEAN CIRCUIT · 53.10 FRESH",
+        "astra_sparse.npz",
+    ),
+]
+
+
+def load_models() -> tuple[dict[str, Policy], list[dict]]:
+    policies: dict[str, Policy] = {}
+    meta: list[dict] = []
+    for key, label, subtitle, fname in MODEL_SPECS:
+        path = WEIGHTS_DIR / fname
+        raw = path.read_bytes()
+        sha = hashlib.sha256(raw).hexdigest()
+        policies[key] = Policy.load(path)
+        meta.append(
+            {
+                "id": key,
+                "label": label,
+                "subtitle": subtitle,
+                "file": fname,
+                "bytes": len(raw),
+                "sha256": sha[:16],
+                "params": 20486,
+            }
+        )
+    return policies, meta
+
+
+POLICIES, MODEL_META = load_models()
+
+
+def forward_telemetry(policy: Policy, obs: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    x = np.asarray(obs, dtype=np.float32)
+    w = policy.weights
+    h1 = np.tanh(x @ w["W1"] + w["b1"])
+    h2 = np.tanh(h1 @ w["W2"] + w["b2"])
+    logits = (h2 @ w["W3"] + w["b3"])[:5]
+    probs = np.exp(logits - logits.max())
+    probs = probs / probs.sum()
+    return h2, logits, probs
+
+
+def extract_board(env: Asterix) -> dict:
+    raw = env.game.state()  # (10, 10, 4): 0=player, 1=enemy, 2=trail, 3=gold
+    player = np.argwhere(raw[:, :, 0]).tolist()
+    enemies = np.argwhere(raw[:, :, 1]).tolist()
+    trails = np.argwhere(raw[:, :, 2]).tolist()
+    gold = np.argwhere(raw[:, :, 3]).tolist()
+    return {"player": player, "enemies": enemies, "trails": trails, "gold": gold}
+
+
+def run_episode(policy: Policy, seed: int, max_steps: int = HORIZON) -> dict:
+    env = Asterix(seed, max_steps)
+    obs = env.observation()
+    h2_0, _, probs_0 = forward_telemetry(policy, obs)
+    frames = [
+        {
+            "step": 0,
+            **extract_board(env),
+            "action": None,
+            "action_name": "READY",
+            "probs": [round(float(p), 3) for p in probs_0],
+            "h2": [round(float(v), 2) for v in h2_0],
+            "return": 0.0,
+            "reason": "playing",
+        }
+    ]
+    while not env.done:
+        obs = env.observation()
+        h2, _, probs = forward_telemetry(policy, obs)
+        action = int(probs.argmax())
+        env.step(action)
+        frames.append(
+            {
+                "step": int(env.steps),
+                **extract_board(env),
+                "action": action,
+                "action_name": ACTIONS[action],
+                "probs": [round(float(p), 3) for p in probs],
+                "h2": [round(float(v), 2) for v in h2],
+                "return": float(env.total),
+                "reason": "collision" if env.dead else ("time_limit" if env.steps >= max_steps else "playing"),
+            }
+        )
+    return {
+        "seed": seed,
+        "return": float(env.total),
+        "steps": int(env.steps),
+        "reason": "collision" if env.dead else "time_limit",
+        "frames": frames,
+    }
+
+
+def first_divergence_tick(ep_a: dict, ep_b: dict) -> int | None:
+    n = min(len(ep_a["frames"]), len(ep_b["frames"]))
+    for t in range(1, n):
+        if ep_a["frames"][t]["action"] != ep_b["frames"][t]["action"]:
+            return t
+    return None
+
+
+HTML_PAGE = r"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KT-02 · Asterix Zero-Probe Weight-Space Console</title>
+<style>
+:root{
+  --bone:#e7e1d4;--bone-deep:#dcd5c6;--bone-hi:#f2ede2;--bone-edge:#c9c0ae;
+  --alu-top:#d9dde2;--alu-mid:#cbd0d7;--alu-bot:#bfc5ce;--alu-hi:#eef1f4;--alu-sh:#9ca4af;
+  --steel-dark:#1c3a54;--steel:#2d5d86;--steel-mid:#3f79ab;--steel-glow:#67a8e0;
+  --ink:#1f252c;--ink-muted:#57606b;--oled:#131920;--gold:#e6b44c;--enemy:#e05a52;
+  --mono:ui-monospace,"SFMono-Regular","Cascadia Mono",Consolas,Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bone);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+body{
+  min-height:100vh;padding:20px 14px 30px;
+  background:radial-gradient(circle at 20% 0%, rgba(255,252,245,0.55), transparent 55%),
+             radial-gradient(circle at 85% 100%, rgba(45,93,134,0.08), transparent 48%), var(--bone);
+}
+.unit{
+  max-width:1600px;margin:0 auto;background:var(--bone);border:1px solid var(--bone-edge);
+  border-radius:22px;padding:16px;position:relative;
+  box-shadow:0 22px 46px rgba(31,37,44,0.12), 0 3px 8px rgba(31,37,44,0.08),
+             inset 0 1px 0 var(--bone-hi), inset 0 -2px 0 rgba(145,137,121,0.28);
+}
+.screw{position:absolute;width:11px;height:11px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%, #eef1f4, #aeb6c0 70%, #86909c);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,0.35), 0 1px 0 var(--bone-hi);}
+.s-tl{top:10px;left:10px}.s-tr{top:10px;right:10px}.s-bl{bottom:10px;left:10px}.s-br{bottom:10px;right:10px}
+.header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;
+  padding:4px 12px 12px;border-bottom:1px solid rgba(31,37,44,0.12);}
+.brand-block{display:flex;align-items:center;gap:14px}
+.model-tag{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:0.14em;
+  background:var(--steel-dark);color:#e9eff5;padding:5px 9px;border-radius:6px;}
+h1{margin:0;font-size:18px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink)}
+.sub{font-family:var(--mono);font-size:11px;color:var(--ink-muted);letter-spacing:0.04em;margin-top:3px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.spec-pill{font-family:var(--mono);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;
+  padding:4px 8px;border-radius:4px;background:var(--bone-deep);border:1px solid var(--bone-edge);color:var(--ink-muted);}
+.spec-pill.steel{background:rgba(45,93,134,0.12);border-color:rgba(45,93,134,0.38);color:var(--steel-dark);font-weight:700}
+.deck{margin-top:12px;background:linear-gradient(180deg, var(--alu-top) 0%, var(--alu-mid) 52%, var(--alu-bot) 100%);
+  border:1px solid var(--alu-sh);border-radius:14px;padding:12px 16px;
+  display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;
+  box-shadow:inset 0 1px 0 var(--alu-hi), inset 0 -1px 0 rgba(120,128,139,0.45), 0 2px 5px rgba(31,37,44,0.08);}
+@media(max-width:960px){.deck{grid-template-columns:1fr;gap:10px}}
+.encoder-group{display:flex;align-items:center;gap:12px}
+.knob-wrap{display:flex;flex-direction:column;align-items:center;gap:4px}
+.knob{width:50px;height:50px;border-radius:50%;position:relative;cursor:ns-resize;user-select:none;
+  background:radial-gradient(circle at 30% 25%, #f5f7f9 0%, #cdd3da 45%, #9ea7b2 100%);
+  border:1px solid #86909c;box-shadow:0 4px 10px rgba(24,31,39,0.28), inset 0 2px 2px rgba(255,255,255,0.75);}
+.knob-cap{position:absolute;inset:7px;border-radius:50%;background:linear-gradient(145deg, #e5e8ec, #b9c0c9);border:1px solid rgba(255,255,255,0.65)}
+.knob-notch{position:absolute;top:5px;left:50%;width:3px;height:11px;margin-left:-1.5px;background:var(--steel);border-radius:2px;transform-origin:50% 18px}
+.micro-lbl{font-family:var(--mono);font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:#414a54;font-weight:700}
+.seed-box{display:flex;flex-direction:column;gap:4px}
+.seed-readout{display:flex;align-items:center;gap:6px;background:var(--oled);border-radius:7px;padding:4px 6px;border:1px solid #59636e}
+.seed-readout input{background:transparent;border:none;color:var(--steel-glow);font-family:var(--mono);font-size:15px;font-weight:700;width:74px;outline:none;text-align:right}
+.seed-readout span{font-family:var(--mono);font-size:9px;color:#738496}
+.keys{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.key{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:0.09em;text-transform:uppercase;
+  padding:8px 12px;border-radius:7px;cursor:pointer;border:1px solid #969fa9;
+  background:linear-gradient(180deg, #f3efe6 0%, #e5dfd2 100%);color:var(--ink);
+  box-shadow:0 2px 0 #9aa1ab, 0 3px 5px rgba(24,31,39,0.14), inset 0 1px 0 #fff;}
+.key.steel{background:linear-gradient(180deg, #3c74a4 0%, #2a557b 100%);border-color:#1c3a54;color:#f1f6fb;box-shadow:0 2px 0 #183249}
+.key.alu{background:linear-gradient(180deg, #e1e5ea 0%, #cfd5dc 100%);border-color:#8d96a1}
+.key.active-preset{border-color:var(--steel);color:var(--steel-dark);box-shadow:0 2px 0 var(--steel)}
+.timeline-bar{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:8px 14px;
+  background:var(--bone-deep);border:1px solid var(--bone-edge);border-radius:10px;}
+.led{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--steel-glow);box-shadow:0 0 6px var(--steel-glow)}
+.led.off{background:#8c95a0;box-shadow:none}
+.tick-display{font-family:var(--mono);font-size:12px;font-weight:700;min-width:104px;color:var(--ink)}
+.split-badge{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:0.08em;padding:4px 8px;border-radius:5px;
+  background:rgba(45,93,134,0.13);border:1px solid rgba(45,93,134,0.4);color:var(--steel-dark);cursor:pointer;}
+input[type=range]{flex:1;min-width:160px;height:6px;-webkit-appearance:none;appearance:none;
+  background:linear-gradient(90deg, var(--steel) 0%, #b8b1a3 100%);border-radius:999px;outline:none;border:1px solid #aba394}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:22px;border-radius:4px;
+  background:linear-gradient(180deg, #f2f4f7, #bcc3cc);border:1px solid #6b7480;cursor:pointer}
+.legend-strip{display:flex;gap:14px;font-family:var(--mono);font-size:10px;color:var(--ink-muted);align-items:center}
+.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:middle}
+/* Four Anodized Module Bays — 4-wide on desktop */
+.grid{margin-top:12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
+.module{background:linear-gradient(180deg, #ece6da 0%, #e2dbcc 100%);border:1px solid var(--bone-edge);
+  border-radius:14px;padding:11px;min-width:0;box-shadow:inset 0 1px 0 var(--bone-hi), 0 2px 6px rgba(31,37,44,0.06);}
+.module.primary{background:linear-gradient(180deg, #dcdfe4 0%, #cfd4db 100%);border:1.5px solid var(--steel);
+  box-shadow:inset 0 1px 0 #f3f5f7, 0 4px 14px rgba(45,93,134,0.16);}
+.module.warn{border:1.5px solid rgba(217,91,82,0.55)}
+.mod-head{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;margin-bottom:8px}
+.mod-title{font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:0.06em;color:var(--ink)}
+.module.primary .mod-title{color:var(--steel-dark)}
+.mod-sub{font-family:var(--mono);font-size:8.5px;letter-spacing:0.05em;color:var(--ink-muted);margin-top:2px}
+.mod-chip{font-family:var(--mono);font-size:8.5px;font-weight:700;padding:2px 5px;border-radius:4px;
+  background:var(--bone-deep);border:1px solid var(--bone-edge);color:var(--ink-muted);white-space:nowrap}
+.module.primary .mod-chip{background:var(--steel-dark);border-color:var(--steel-dark);color:#e9f1f8}
+.well{background:var(--oled);border-radius:10px;padding:6px;border:1px solid #6b7480;box-shadow:inset 0 3px 8px rgba(0,0,0,0.75)}
+canvas.board{width:100%;aspect-ratio:1/1;display:block;border-radius:6px}
+.scope-wrap{margin-top:7px;background:#10161d;border:1px solid #5a6470;border-radius:7px;padding:5px 7px}
+.scope-head{display:flex;justify-content:space-between;font-family:var(--mono);font-size:8.5px;letter-spacing:0.09em;color:#7e93a8;margin-bottom:3px}
+canvas.scope{width:100%;height:32px;display:block}
+.telemetry{margin-top:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cell{background:var(--bone-hi);border:1px solid var(--bone-edge);border-radius:7px;padding:5px 4px;text-align:center}
+.module.primary .cell{background:#e8ecf0;border-color:#aeb7c2}
+.cell strong{display:block;font-family:var(--mono);font-size:15px;color:var(--ink)}
+.module.primary .cell strong{color:var(--steel-dark)}
+.cell span{font-family:var(--mono);font-size:8px;letter-spacing:0.12em;color:var(--ink-muted);text-transform:uppercase}
+.actions-row{margin-top:7px;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.act-led{background:var(--bone-deep);border:1px solid var(--bone-edge);border-radius:5px;padding:4px 2px;
+  text-align:center;font-family:var(--mono);font-size:9px;font-weight:700;color:var(--ink-muted)}
+.act-led.on{background:var(--steel);border-color:var(--steel-dark);color:#f3f8fc;box-shadow:0 0 8px rgba(63,121,171,0.45)}
+.act-bar{height:3px;background:rgba(31,37,44,0.14);border-radius:2px;margin-top:3px;overflow:hidden}
+.act-bar > i{display:block;height:100%;background:var(--steel-mid)}
+.act-led.on .act-bar > i{background:#bfe0ff}
+.mod-foot{margin-top:7px;font-family:var(--mono);font-size:9px;color:var(--ink-muted);display:flex;justify-content:space-between;gap:6px}
+.footer{margin-top:12px;padding:10px 8px 0;border-top:1px solid rgba(31,37,44,0.12);
+  display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:10px;color:var(--ink-muted)}
+</style>
+</head>
+<body>
+<main class="unit">
+  <span class="screw s-tl"></span><span class="screw s-tr"></span>
+  <span class="screw s-bl"></span><span class="screw s-br"></span>
+
+  <header class="header">
+    <div class="brand-block">
+      <span class="model-tag">KT-02 ASTERIX</span>
+      <div>
+        <h1>MinAtar Asterix · Zero-Probe Weight-Space Console</h1>
+        <div class="sub">GAME #2 GENERALIZATION · 20,486-PARAM MLP (600→32→32→6) · ZERO INTERNET RUNTIME</div>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="spec-pill">ZERO PROBES (KL=0)</span>
+      <span class="spec-pill steel">FRESH 256: THETA W1 5.50 (+0.17) VS RAW ADAM 3.66 (−1.66)</span>
+    </div>
+  </header>
+
+  <section class="deck">
+    <div class="encoder-group">
+      <div class="knob-wrap">
+        <div class="knob" id="knob" title="Drag up/down or scroll to dial seed">
+          <div class="knob-cap"></div>
+          <div class="knob-notch" id="knobNotch"></div>
+        </div>
+        <span class="micro-lbl">SEED DIAL</span>
+      </div>
+      <div class="seed-box">
+        <span class="micro-lbl">ACTIVE SEED</span>
+        <div class="seed-readout">
+          <span>#</span>
+          <input id="seed" type="number" value="70137" min="0" max="999999">
+        </div>
+      </div>
+    </div>
+
+    <div class="keys">
+      <button class="key steel" id="play">PLAY</button>
+      <button class="key" id="step">STEP +1</button>
+      <button class="key" id="reset">RESET</button>
+      <button class="key alu" id="load">LOAD SEED</button>
+      <button class="key alu" id="jumpSplit">JUMP SPLIT</button>
+    </div>
+
+    <div class="keys">
+      <span class="micro-lbl">FRESH 70K</span>
+      <button class="key preset" data-seed="70137">70137</button>
+      <button class="key preset" data-seed="70121">70121</button>
+      <button class="key preset" data-seed="70064">70064</button>
+      <button class="key preset" data-seed="70056">70056</button>
+    </div>
+  </section>
+
+  <section class="timeline-bar">
+    <span class="led" id="runLed"></span>
+    <span class="tick-display" id="tickLabel">T 000 / 000</span>
+    <input id="seek" type="range" min="0" max="0" value="0">
+    <div class="legend-strip">
+      <span><i class="dot" style="background:#67a8e0"></i>PLAYER</span>
+      <span><i class="dot" style="background:#e05a52"></i>ENEMY</span>
+      <span><i class="dot" style="background:#e6b44c"></i>GOLD</span>
+      <span><i class="dot" style="background:#465a70"></i>TRAIL</span>
+    </div>
+    <button class="split-badge" id="splitBadge">SPLIT: —</button>
+  </section>
+
+  <section class="grid" id="cards"></section>
+
+  <footer class="footer">
+    <span>HARLEYCOOPS / FAILUREISALLYOUNEED · MINATAR 1.0.15 (STICKY=0.1, HORIZON=1000)</span>
+    <span>ENDPOINTS: /api/health · /api/models · /api/compare?seed=70137</span>
+  </footer>
+</main>
+
+<script>
+const ORDER = ['theta_w1_0probe', 'raw_adam_0probe', 'dense_base', 'astra_sparse'];
+const ACT_SHORT = ['NOP', 'L', 'U', 'R', 'D'];
+let MODELS = [];
+let COMPARE = null;
+let tick = 0, maxTick = 0, timer = null;
+
+function stop() {
+  if (timer) { clearInterval(timer); timer = null; }
+  document.getElementById('play').textContent = 'PLAY';
+  document.getElementById('runLed').classList.add('off');
+}
+function setKnobAngle(seed) {
+  document.getElementById('knobNotch').style.transform = `rotate(${((seed % 360) * 7) % 360}deg)`;
+}
+
+function drawBoard(canvas, frame, isPrimary) {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height, S = W / 10;
+  ctx.fillStyle = '#131920';
+  ctx.fillRect(0, 0, W, H);
+  for (let r = 0; r < 10; r++) {
+    for (let c = 0; c < 10; c++) {
+      ctx.strokeStyle = '#1d2733';
+      ctx.strokeRect(c * S + 0.5, r * S + 0.5, S - 1, S - 1);
+    }
+  }
+  ctx.fillStyle = 'rgba(104,132,162,0.38)';
+  for (const [r, c] of frame.trails) ctx.fillRect(c * S + 8, r * S + 8, S - 16, S - 16);
+
+  for (const [r, c] of frame.gold) {
+    ctx.fillStyle = '#e6b44c';
+    ctx.beginPath();
+    ctx.arc(c * S + S / 2, r * S + S / 2, S * 0.28, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  for (const [r, c] of frame.enemies) {
+    ctx.fillStyle = '#e05a52';
+    ctx.fillRect(c * S + 5, r * S + 5, S - 10, S - 10);
+  }
+  for (const [r, c] of frame.player) {
+    ctx.fillStyle = frame.reason === 'collision' ? '#ff9b95' : (isPrimary ? '#67a8e0' : '#d8e4f0');
+    ctx.fillRect(c * S + 4, r * S + 4, S - 8, S - 8);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(c * S + 4, r * S + 4, S - 8, S - 8);
+  }
+}
+
+function drawScope(canvas, h2, isPrimary) {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.fillStyle = '#10161d';
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(130,154,178,0.25)';
+  ctx.beginPath(); ctx.moveTo(0, H/2); ctx.lineTo(W, H/2); ctx.stroke();
+  if (!h2 || !h2.length) return;
+  const step = W / (h2.length - 1);
+  ctx.fillStyle = isPrimary ? 'rgba(103,168,224,0.26)' : 'rgba(154,170,186,0.20)';
+  for (let i = 0; i < h2.length; i++) {
+    const x = i * step, y = H/2 - h2[i] * (H * 0.42);
+    ctx.fillRect(x - 1.5, Math.min(y, H/2), 3, Math.abs(y - H/2));
+  }
+  ctx.strokeStyle = isPrimary ? '#67a8e0' : '#9eb0c2';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  for (let i = 0; i < h2.length; i++) {
+    const x = i * step, y = H/2 - h2[i] * (H * 0.42);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+}
+
+function render() {
+  if (!COMPARE) return;
+  const pad = n => String(n).padStart(3, '0');
+  document.getElementById('tickLabel').textContent = `T ${pad(tick)} / ${pad(maxTick)}`;
+  document.getElementById('seek').value = tick;
+  for (const id of ORDER) {
+    const ep = COMPARE.results[id];
+    const f = ep.frames[Math.min(tick, ep.frames.length - 1)];
+    const isPrimary = id === 'theta_w1_0probe';
+    drawBoard(document.getElementById('cv_' + id), f, isPrimary);
+    drawScope(document.getElementById('sc_' + id), f.h2, isPrimary);
+    document.getElementById('ret_' + id).textContent = f.return;
+    document.getElementById('fin_' + id).textContent = ep.return;
+    document.getElementById('stp_' + id).textContent = ep.steps;
+    document.getElementById('st_' + id).textContent = `${f.reason.toUpperCase()} · ${f.step}/${ep.steps}`;
+    document.getElementById('ac_' + id).innerHTML = ACT_SHORT.map((lbl, idx) => {
+      const p = f.probs ? f.probs[idx] : 0;
+      const on = f.action === idx ? ' on' : '';
+      return `<div class="act-led${on}">${lbl}<div class="act-bar"><i style="width:${Math.round(p*100)}%"></i></div></div>`;
+    }).join('');
+  }
+}
+
+async function loadSeed(seed) {
+  stop();
+  const s = Math.max(0, Math.min(999999, Math.round(seed)));
+  document.getElementById('seed').value = s;
+  setKnobAngle(s);
+  document.querySelectorAll('.preset').forEach(b => b.classList.toggle('active-preset', +b.dataset.seed === s));
+  const res = await fetch(`/api/compare?seed=${encodeURIComponent(s)}`);
+  COMPARE = await res.json();
+  tick = 0;
+  maxTick = Math.max(...ORDER.map(id => COMPARE.results[id].frames.length - 1));
+  document.getElementById('seek').max = maxTick;
+  const div = COMPARE.divergence_theta_vs_raw;
+  const badge = document.getElementById('splitBadge');
+  badge.textContent = div !== null ? `SPLIT @ T=${div}` : 'NO SPLIT';
+  render();
+}
+
+function jumpToSplit() {
+  if (!COMPARE || COMPARE.divergence_theta_vs_raw === null) return;
+  stop();
+  tick = Math.max(0, COMPARE.divergence_theta_vs_raw - 2);
+  render();
+}
+
+async function init() {
+  const mres = await fetch('/api/models');
+  MODELS = (await mres.json()).models;
+  const byId = Object.fromEntries(MODELS.map(m => [m.id, m]));
+  document.getElementById('cards').innerHTML = ORDER.map((id, idx) => {
+    const m = byId[id];
+    const cls = id === 'theta_w1_0probe' ? ' primary' : (id === 'raw_adam_0probe' ? ' warn' : '');
+    return `<article class="module${cls}">
+      <div class="mod-head">
+        <div>
+          <div class="mod-title">0${idx+1} · ${m.label}</div>
+          <div class="mod-sub">${m.subtitle}</div>
+        </div>
+        <span class="mod-chip">${(m.bytes/1024).toFixed(1)} KB</span>
+      </div>
+      <div class="well"><canvas class="board" id="cv_${id}" width="320" height="320"></canvas></div>
+      <div class="scope-wrap">
+        <div class="scope-head"><span>H2 NEURONS [32 TANH]</span><span id="st_${id}">READY</span></div>
+        <canvas class="scope" id="sc_${id}" width="288" height="32"></canvas>
+      </div>
+      <div class="telemetry">
+        <div class="cell"><strong id="ret_${id}">0</strong><span>LIVE</span></div>
+        <div class="cell"><strong id="fin_${id}">0</strong><span>FINAL</span></div>
+        <div class="cell"><strong id="stp_${id}">0</strong><span>STEPS</span></div>
+      </div>
+      <div class="actions-row" id="ac_${id}"></div>
+      <div class="mod-foot"><span>${m.file}</span><span>SHA ${m.sha256}</span></div>
+    </article>`;
+  }).join('');
+
+  document.getElementById('load').onclick = () => loadSeed(+document.getElementById('seed').value);
+  document.getElementById('seed').addEventListener('keydown', e => { if (e.key === 'Enter') loadSeed(+e.target.value); });
+  document.getElementById('reset').onclick = () => { stop(); tick = 0; render(); };
+  document.getElementById('step').onclick = () => { stop(); tick = Math.min(tick + 1, maxTick); render(); };
+  document.getElementById('seek').oninput = e => { stop(); tick = +e.target.value; render(); };
+  document.getElementById('jumpSplit').onclick = jumpToSplit;
+  document.getElementById('splitBadge').onclick = jumpToSplit;
+  document.getElementById('play').onclick = () => {
+    if (timer) { stop(); return; }
+    if (tick >= maxTick) tick = 0;
+    document.getElementById('play').textContent = 'PAUSE';
+    document.getElementById('runLed').classList.remove('off');
+    timer = setInterval(() => { if (tick >= maxTick) { stop(); return; } tick++; render(); }, 95);
+  };
+  document.querySelectorAll('.preset').forEach(b => b.onclick = () => loadSeed(+b.dataset.seed));
+  const knob = document.getElementById('knob');
+  let dragging = false, startY = 0, startSeed = 70137;
+  knob.addEventListener('mousedown', e => { dragging = true; startY = e.clientY; startSeed = +document.getElementById('seed').value; e.preventDefault(); });
+  window.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    const next = Math.max(0, Math.min(999999, startSeed + Math.round((startY - e.clientY) / 4)));
+    document.getElementById('seed').value = next; setKnobAngle(next);
+  });
+  window.addEventListener('mouseup', () => { if (!dragging) return; dragging = false; loadSeed(+document.getElementById('seed').value); });
+  knob.addEventListener('wheel', e => { e.preventDefault(); loadSeed(+document.getElementById('seed').value + (e.deltaY < 0 ? 1 : -1)); }, {passive: false});
+  document.getElementById('runLed').classList.add('off');
+  await loadSeed(70137);
+}
+init();
+</script>
+</body>
+</html>
+"""
+
+
+class SandboxHandler(BaseHTTPRequestHandler):
+    def _send_json(self, payload: dict, status: int = 200) -> None:
+        body = json.dumps(payload).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _send_html(self, html: str, status: int = 200) -> None:
+        body = html.encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self) -> None:
+        parsed = urlparse(self.path)
+        qs = parse_qs(parsed.query)
+        if parsed.path in ("/", "/index.html"):
+            self._send_html(HTML_PAGE)
+            return
+        if parsed.path == "/api/health":
+            self._send_json({"status": "ok", "offline": True, "game": "asterix", "models": len(POLICIES)})
+            return
+        if parsed.path == "/api/models":
+            self._send_json({"models": MODEL_META})
+            return
+        if parsed.path == "/api/compare":
+            seed = int(qs.get("seed", ["70137"])[0])
+            results = {mid: run_episode(pol, seed) for mid, pol in POLICIES.items()}
+            div = first_divergence_tick(results["theta_w1_0probe"], results["raw_adam_0probe"])
+            self._send_json({"seed": seed, "divergence_theta_vs_raw": div, "results": results})
+            return
+        self._send_json({"error": "Not found"}, status=404)
+
+    def log_message(self, fmt: str, *args) -> None:
+        if os.environ.get("QUIET_LOGS") != "1":
+            super().log_message(fmt, *args)
+
+
+def main() -> None:
+    host = os.environ.get("HOST", "0.0.0.0")
+    port = int(os.environ.get("PORT", "7860"))
+    server = ThreadingHTTPServer((host, port), SandboxHandler)
+    print(f"KT-02 Offline Asterix Console listening on http://{host}:{port}")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()

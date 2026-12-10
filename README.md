@@ -292,7 +292,8 @@ To test whether the method generalizes beyond Breakout and pin down *when*
 Theta's 50,000-model prior outperforms raw weight-space Adam, we ported the
 exact pipeline to **MinAtar Asterix** (`600 → 32 → 32 → 6`, 20,486 parameters,
 **137 Theta tokens**, native `0.1` sticky actions, 1,000-step horizon) across
-two controlled baselines ([full Asterix report](docs/ASTERIX_THETA_SURGERY.md)):
+two controlled baselines ([full Asterix report](docs/ASTERIX_THETA_SURGERY.md) ·
+[live 4-wide KT-02 offline Space](https://huggingface.co/spaces/HarleyCooper/kimi-theta-offline-asterix)):
 
 1. **Sparse Astra-authored Boolean circuit (`asterix-base.npz`, 2.4% nonzero, `±24` to `−80` weights):**
    Reproduced the plateau from `asterix-self-improved-04` (`+0.014` audit).

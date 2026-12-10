@@ -36,8 +36,15 @@ To isolate **weight-manifold geometry** from sparse-circuit brittleness, we ran 
 - **When you HAVE a large 3,000-probe preservation bank** (Breakout PPO): Raw Adam uses its full 17,253 degrees of freedom to stay in the probe null space and beats Theta (`16.90`, `0L` vs `15.75`, `29L`).
 - **When you have NO preservation bank (`kl = 0`, only 26 failure states on a dense NN)**: Raw Adam overfits the 26 failures, flips **19.2%** of unseen decisions, and collapses (`−2.14` / `−1.66`, `p < 4e-5`). **Theta's 50,000-model prior acts as an implicit regularizer**—fixing `76.9%` of failures with **10× fewer collateral flips (`1.83%`)** and **improving** both `audit_128` (`+0.27`) and `fresh_256` (`+0.17`)!
 
+## Interactive Offline Console (KT-02 Asterix)
+- **Live 4-wide Hugging Face Space**: [`HarleyCooper/kimi-theta-offline-asterix`](https://huggingface.co/spaces/HarleyCooper/kimi-theta-offline-asterix) ([direct app](https://harleycooper-kimi-theta-offline-asterix.hf.space)) — 100% air-gapped runtime (`numpy` + `minatar==1.0.15` only, zero PyTorch/Theta/CDNs) comparing `Theta W1 (0-Probe)` vs `Raw Adam (0-Probe)` vs `Dense Base` vs `Astra Sparse Reference` side-by-side on any seed (default fresh seed `70137`: `20` vs `4` vs `3` vs `61`, split at tick `32`).
+- **Source & air-gapped verifier**: [`spaces/kimi-theta-offline-asterix/`](../spaces/kimi-theta-offline-asterix/) (`python verify_offline.py`)
+- **Deployment receipt**: [`results/asterix-theta-surgery/space-deployment.json`](../results/asterix-theta-surgery/space-deployment.json)
+
 ## Saved Records
 - [`results/asterix-theta-surgery/asterix_theta_report.json`](../results/asterix-theta-surgery/asterix_theta_report.json)
 - [`results/asterix-theta-surgery/asterix_gentle_report.json`](../results/asterix-theta-surgery/asterix_gentle_report.json)
 - [`results/asterix-theta-surgery/asterix_dense_report.json`](../results/asterix-theta-surgery/asterix_dense_report.json)
+- [`results/asterix-theta-surgery/asterix_dense_theta_w1_0probe.npz`](../results/asterix-theta-surgery/asterix_dense_theta_w1_0probe.npz)
+- [`results/asterix-theta-surgery/asterix_dense_raw_0probe.npz`](../results/asterix-theta-surgery/asterix_dense_raw_0probe.npz)
 - [`experiments/asterix_surgery/run_asterix_theta.py`](../experiments/asterix_surgery/run_asterix_theta.py)

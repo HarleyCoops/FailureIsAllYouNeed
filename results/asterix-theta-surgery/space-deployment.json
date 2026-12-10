@@ -1,0 +1,28 @@
+{
+  "space_id": "HarleyCooper/kimi-theta-offline-asterix",
+  "space_url": "https://huggingface.co/spaces/HarleyCooper/kimi-theta-offline-asterix",
+  "direct_url": "https://harleycooper-kimi-theta-offline-asterix.hf.space",
+  "commit_oid": "6b6bb0c74596ebf4c35d821df5f2f4a62b6e0717",
+  "runtime_stage": "RUNNING",
+  "live_health": {
+    "status": "ok",
+    "offline": true,
+    "game": "asterix",
+    "models": 4
+  },
+  "live_parity_seed": 70137,
+  "live_parity_scores": {
+    "theta_w1_0probe": 20.0,
+    "raw_adam_0probe": 4.0,
+    "dense_base": 3.0,
+    "astra_sparse": 61.0
+  },
+  "live_divergence_tick": 32,
+  "fresh_256_means": {
+    "theta_w1_0probe": 5.5,
+    "raw_adam_0probe": 3.66,
+    "dense_base": 5.33,
+    "astra_sparse": 53.1
+  },
+  "companion_breakout_space": "https://huggingface.co/spaces/HarleyCooper/kimi-theta-offline-breakout"
+}
