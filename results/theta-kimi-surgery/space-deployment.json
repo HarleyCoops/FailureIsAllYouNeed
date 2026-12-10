@@ -2,22 +2,27 @@
   "repo_id": "HarleyCooper/kimi-theta-offline-breakout",
   "space_url": "https://huggingface.co/spaces/HarleyCooper/kimi-theta-offline-breakout",
   "direct_url": "https://harleycooper-kimi-theta-offline-breakout.hf.space",
-  "commit_oid": "04aeed2912e7a37f66b8b2dc425c3b1b752658b5",
-  "commit_url": "https://huggingface.co/spaces/HarleyCooper/kimi-theta-offline-breakout/commit/04aeed2912e7a37f66b8b2dc425c3b1b752658b5",
-  "design": "KT-01 Field Unit (matte off-bone, brushed anodized aluminum, blue-steel highlights, live 32-unit h2 oscilloscope)",
+  "commit_oid": "7c4bcb5649cfd616aaae212cbf026c7114db3c22",
+  "commit_url": "https://huggingface.co/spaces/HarleyCooper/kimi-theta-offline-breakout/commit/7c4bcb5649cfd616aaae212cbf026c7114db3c22",
   "runtime": {
     "stage": "RUNNING",
     "hardware": "cpu-basic",
-    "requested_hardware": "cpu-basic"
+    "requested_hardware": "cpu-basic",
+    "raw_error": null
   },
   "live_check": {
-    "divergence_theta_vs_ppo": 2,
+    "health": {
+      "status": "ok",
+      "offline": true,
+      "models": 5
+    },
     "seed_60272_scores": {
+      "raw_adam_lr002": 21.0,
+      "theta_w1_direct": 19.0,
       "kimi_theta": 19.0,
       "kimi_v4": 3.0,
       "ppo_baseline": 3.0
-    },
-    "has_h2_telemetry": true
+    }
   },
-  "deployed_at_utc": "2026-12-10T02:06:11Z"
+  "deployed_at_utc": "2026-12-10T02:51:17Z"
 }

@@ -1,0 +1,50 @@
+{
+  "synced_at_utc": "2026-12-10T02:51:17Z",
+  "traces_dataset": {
+    "repo_id": "HarleyCooper/theta-kimi-surgery-traces",
+    "url": "https://huggingface.co/datasets/HarleyCooper/theta-kimi-surgery-traces",
+    "commit_oid": "341e91cb344f7d373907ef013c32cc1b9817ccab",
+    "commit_url": "https://huggingface.co/datasets/HarleyCooper/theta-kimi-surgery-traces/commit/341e91cb344f7d373907ef013c32cc1b9817ccab"
+  },
+  "evaluations_dataset_append": {
+    "repo_id": "HarleyCooper/failure-is-all-you-need-evaluations",
+    "path_in_repo": "theta-kimi-surgery",
+    "url": "https://huggingface.co/datasets/HarleyCooper/failure-is-all-you-need-evaluations/tree/main/theta-kimi-surgery",
+    "commit_oid": "7f899144c482de0357d682b6118fb7049b32d8e6",
+    "commit_url": "https://huggingface.co/datasets/HarleyCooper/failure-is-all-you-need-evaluations/commit/7f899144c482de0357d682b6118fb7049b32d8e6"
+  },
+  "model_repo": {
+    "repo_id": "HarleyCooper/grid-policy-mlp-theta-surgery",
+    "url": "https://huggingface.co/HarleyCooper/grid-policy-mlp-theta-surgery",
+    "commit_oid": "5707454eee8a2d893495c0fd28c964be98af0255",
+    "commit_url": "https://huggingface.co/HarleyCooper/grid-policy-mlp-theta-surgery/commit/5707454eee8a2d893495c0fd28c964be98af0255"
+  },
+  "offline_space": {
+    "repo_id": "HarleyCooper/kimi-theta-offline-breakout",
+    "space_url": "https://huggingface.co/spaces/HarleyCooper/kimi-theta-offline-breakout",
+    "direct_url": "https://harleycooper-kimi-theta-offline-breakout.hf.space",
+    "commit_oid": "7c4bcb5649cfd616aaae212cbf026c7114db3c22",
+    "commit_url": "https://huggingface.co/spaces/HarleyCooper/kimi-theta-offline-breakout/commit/7c4bcb5649cfd616aaae212cbf026c7114db3c22",
+    "runtime": {
+      "stage": "RUNNING",
+      "hardware": "cpu-basic",
+      "requested_hardware": "cpu-basic",
+      "raw_error": null
+    },
+    "live_check": {
+      "health": {
+        "status": "ok",
+        "offline": true,
+        "models": 5
+      },
+      "seed_60272_scores": {
+        "raw_adam_lr002": 21.0,
+        "theta_w1_direct": 19.0,
+        "kimi_theta": 19.0,
+        "kimi_v4": 3.0,
+        "ppo_baseline": 3.0
+      }
+    },
+    "deployed_at_utc": "2026-12-10T02:51:17Z"
+  }
+}

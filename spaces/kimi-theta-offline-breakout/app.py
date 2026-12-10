@@ -27,21 +27,33 @@ WEIGHTS_DIR = ROOT / "weights"
 
 MODEL_SPECS = [
     (
+        "raw_adam_lr002",
+        "RAW ADAM (0L)",
+        "SAME FAILURE LOOP · W1+W2+W3 · 16.90",
+        "kimi_raw_adam_lr002.npz",
+    ),
+    (
+        "theta_w1_direct",
+        "THETA W1-SCOPED",
+        "LATENT REPAIR · W1+b1 ONLY · 15.75",
+        "kimi_theta_w1_direct.npz",
+    ),
+    (
         "kimi_theta",
-        "KIMI + THETA",
-        "ALL-LAYER LATENT REPAIR · W1+W2+W3",
+        "THETA ALL-LAYERS",
+        "ALL-LAYER LATENT REPAIR · 12.68",
         "kimi_theta_from_ppo.npz",
     ),
     (
         "kimi_v4",
         "KIMI v4",
-        "CLOSED-FORM SOLVER · W2/W3",
+        "CLOSED-FORM SOLVER · W2/W3 · 12.35",
         "kimi_v4.npz",
     ),
     (
         "ppo_baseline",
         "PPO BASELINE",
-        "UNEDITED POLICY · 17,253 PARAMS",
+        "UNEDITED POLICY · 17,253 PARAMS · 8.91",
         "ppo_baseline.npz",
     ),
 ]
@@ -362,14 +374,13 @@ input[type=range]::-webkit-slider-thumb{
   box-shadow:0 2px 4px rgba(0,0,0,0.25), inset 0 1px 0 #fff;
 }
 
-/* Three Anodized Module Bays */
+/* Anodized Module Bays */
 .grid{
   margin-top:14px;
   display:grid;
-  grid-template-columns:repeat(3,1fr);
+  grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
   gap:14px;
 }
-@media(max-width:940px){.grid{grid-template-columns:1fr}}
 
 .module{
   background:linear-gradient(180deg, #ece6da 0%, #e2dbcc 100%);
@@ -484,7 +495,7 @@ canvas.scope{width:100%;height:34px;display:block}
     <div class="badges">
       <span class="spec-pill">ZERO INTERNET</span>
       <span class="spec-pill">66 KB CHECKPOINT</span>
-      <span class="spec-pill steel">3,000-GAME AVG: 8.91 → 12.68</span>
+      <span class="spec-pill steel">3K AVG: 8.91 → 15.75 (THETA W1) · 16.90 (ADAM 0L)</span>
     </div>
   </header>
 
@@ -539,7 +550,7 @@ canvas.scope{width:100%;height:34px;display:block}
 </main>
 
 <script>
-const ORDER = ['kimi_theta', 'kimi_v4', 'ppo_baseline'];
+const ORDER = ['raw_adam_lr002', 'theta_w1_direct', 'kimi_theta', 'kimi_v4', 'ppo_baseline'];
 const ACT_SHORT = ['NOP', 'UP', 'DN', 'L', 'R'];
 let MODELS = [];
 let COMPARE = null;
@@ -645,7 +656,7 @@ function render() {
   for (const id of ORDER) {
     const ep = COMPARE.results[id];
     const f = ep.frames[Math.min(tick, ep.frames.length - 1)];
-    const isPrimary = id === 'kimi_theta';
+    const isPrimary = (id === 'theta_w1_direct' || id === 'raw_adam_lr002');
     drawBoard(document.getElementById('cv_' + id), f, isPrimary);
     drawScope(document.getElementById('sc_' + id), f.h2, isPrimary);
     document.getElementById('ret_' + id).textContent = f.return;
@@ -696,7 +707,7 @@ async function init() {
   const grid = document.getElementById('cards');
   grid.innerHTML = ORDER.map((id, idx) => {
     const m = byId[id];
-    const primary = id === 'kimi_theta' ? ' primary' : '';
+    const primary = (id === 'theta_w1_direct' || id === 'raw_adam_lr002') ? ' primary' : '';
     return `<article class="module${primary}">
       <div class="mod-head">
         <div>
@@ -820,7 +831,7 @@ class SandboxHandler(BaseHTTPRequestHandler):
         if parsed.path == "/api/compare":
             seed = int(qs.get("seed", ["60272"])[0])
             results = {mid: run_episode(pol, seed) for mid, pol in POLICIES.items()}
-            div = first_divergence_tick(results["kimi_theta"], results["ppo_baseline"])
+            div = first_divergence_tick(results["theta_w1_direct"], results["ppo_baseline"])
             self._send_json(
                 {
                     "seed": seed,

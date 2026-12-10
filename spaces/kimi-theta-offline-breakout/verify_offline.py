@@ -35,17 +35,18 @@ def main() -> None:
         base = f"http://127.0.0.1:{port}"
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         health = json.loads(opener.open(f"{base}/api/health").read())
-        assert health == {"status": "ok", "offline": True, "models": 3}, health
+        assert health == {"status": "ok", "offline": True, "models": 5}, health
 
         models = json.loads(opener.open(f"{base}/api/models").read())
-        assert len(models["models"]) == 3
+        assert len(models["models"]) == 5
 
         html = opener.open(f"{base}/").read().decode("utf-8")
         assert "http://" not in html and "https://" not in html, "HTML must contain zero external URLs!"
 
         cmp_60272 = json.loads(opener.open(f"{base}/api/compare?seed=60272").read())
         scores = {k: v["return"] for k, v in cmp_60272["results"].items()}
-        assert scores == {"kimi_theta": 19.0, "kimi_v4": 3.0, "ppo_baseline": 3.0}, scores
+        assert scores["kimi_theta"] == 19.0 and scores["kimi_v4"] == 3.0 and scores["ppo_baseline"] == 3.0, scores
+        assert "theta_w1_direct" in scores and "raw_adam_lr002" in scores, scores
 
         print("OFFLINE SANDBOX VERIFICATION PASSED!")
         print("  Health:", health)
